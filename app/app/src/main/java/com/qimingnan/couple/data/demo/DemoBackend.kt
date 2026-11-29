@@ -462,8 +462,12 @@ object DemoBackend {
         val hasMore: Boolean
         when {
             after != null -> {
+                // 同 before：游标指向的消息不在演示内存里（重启后本地库还留着上次的 id）时，
+                // 真服务端返回「没有更新的消息」，这里也返回空页而不是 404。
                 val index = ordered.indexOfFirst { it.id == after }
-                if (index < 0) return 404 to err("MESSAGE_NOT_FOUND", "no message $after")
+                if (index < 0) return 200 to CoupleJson.encodeToString(
+                    ChatPage.serializer(), ChatPage(emptyList(), hasMore = false),
+                )
                 val rest = ordered.drop(index + 1)
                 page = rest.take(limit)
                 hasMore = rest.size > limit
