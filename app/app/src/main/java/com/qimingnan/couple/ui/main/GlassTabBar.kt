@@ -199,13 +199,26 @@ private fun GlassSurface(
             )
             .clip(shape)
             // 已经 clip(shape) 了，不需要再传 shape（传了会走 deprecated 重载）。
-            .hazeChild(hazeState, hazeStyle)
+            // blurEnabled 必须显式打开：Haze 默认在 API 31 关掉模糊
+            // （isBlurEnabledByDefault() = SDK_INT >= 32，因为 31 上 RenderNode 失效有已知问题 #77），
+            // 而本机正是 Android 12 / API 31 —— 不打开就永远走 scrim 分支。
+            .hazeChild(hazeState, hazeStyle) { blurEnabled = true }
             .border(BorderStroke(1.dp, rim), shape)
             .drawBehind {
                 val s = sweep?.value ?: 0f
                 val d = drift?.value ?: 0f
                 val w = size.width
                 val h = size.height
+                // 体积感：上亮下暗的纵向渐变。模糊生效时它是一层很淡的镜面光泽；
+                // 万一设备拿不到 RenderEffect（Haze 退化成纯色 scrim），它就是这块玻璃的
+                // 主体——不管哪种情况都不会退化成「一块平的磨砂色」。
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to t.colors.glassSpecular.copy(alpha = if (t.isDark) 0.10f else 0.30f),
+                        0.42f to Color.Transparent,
+                        1f to (if (t.isDark) t.colors.background.copy(alpha = 0.28f) else t.colors.onSurface.copy(alpha = 0.07f)),
+                    ),
+                )
                 // 上缘再叠一道更实的镜面线，压住圆角处的断层。
                 drawLine(
                     brush = Brush.horizontalGradient(
