@@ -83,7 +83,15 @@ fun AnniversaryScreen(
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
                 listOf("全部", "生日", "恋爱", "其他").forEach { label ->
                     val count = live.count { matchesFilter(it, label) }
-                    FilterChip(filter == label, { filter = label }, label = { Text("$label ($count)") })
+                    FilterChip(
+                selected = filter == label,
+                onClick = { filter = label },
+                label = { Text("$label ($count)") },
+                colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = t.colors.primaryContainer,
+                    selectedLabelColor = t.colors.onPrimaryContainer,
+                ),
+            )
                 }
             }
             val shown = live.filter { matchesFilter(it, filter) }

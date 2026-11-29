@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -408,7 +409,17 @@ private fun <T> ChipRow(items: List<T>, selected: T, label: (T) -> String, onPic
     val t = LocalCoupleTokens.current
     FlowRow(horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
         items.forEach { item ->
-            FilterChip(selected = item == selected, onClick = { onPick(item) }, label = { Text(label(item), style = t.typography.label) })
+            // Material3 的 FilterChip 默认用 secondaryContainer 当选中底：在橙色系主题里它是橄榄绿，
+            // 和记账页三段切换的 primaryContainer 对不上（同一件事两种选中色）。统一成 primaryContainer。
+            FilterChip(
+                selected = item == selected,
+                onClick = { onPick(item) },
+                label = { Text(label(item), style = t.typography.label) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = t.colors.primaryContainer,
+                    selectedLabelColor = t.colors.onPrimaryContainer,
+                ),
+            )
         }
     }
 }

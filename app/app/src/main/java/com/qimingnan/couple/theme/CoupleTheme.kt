@@ -8,12 +8,14 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
@@ -106,6 +108,19 @@ fun CoupleTheme(settings: AppSettings, content: @Composable () -> Unit) {
         isDark = dark, colors = colors,
         typography = remember(settings.fontSize) { CoupleTypography().scaled(settings.fontSize.scale) },
     )
+    // 状态栏/导航栏的图标颜色跟着「App 内的深浅色」走，而不是系统深浅色。
+    // enableEdgeToEdge() 默认按系统主题定图标颜色：App 里强制浅色、系统是深色时，
+    // 状态栏就变成白图标压在白色背景上（真机上整个状态栏看不见）。
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+            androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
     CoupleTheme(darkTheme = dark, tokens = tokens, content = content)
 }
 
