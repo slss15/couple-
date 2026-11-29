@@ -127,7 +127,9 @@ object LayoutRules {
                     LayoutItem("mqtt", 3),
                     LayoutItem("server", 4),
                     LayoutItem("updates", 5),
-                    LayoutItem("chat_entry", 6, visible = false),
+                    // 聊天默认可见：它是这个 App 的主功能之一，之前默认隐藏，
+                    // 结果默认布局下根本没有进入聊天的入口（真机走查发现）。
+                    LayoutItem("chat_entry", 6),
                 ),
             ),
         ),

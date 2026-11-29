@@ -47,10 +47,11 @@ class LayoutResolverTest {
         assertEquals(fallback, LayoutResolver.resolveTabOrder(layout, fallback, false, allTabs, fallback))
     }
 
-    @Test fun chatEntryIsHiddenByDefault() {
-        assertFalse(LayoutResolver.isVisible(LayoutRules.DEFAULT, "meSections", "chat_entry"))
+    @Test fun chatEntryIsVisibleByDefault() {
+        // 聊天是主功能：默认布局必须给出入口，否则「我的」页里根本没有进聊天的路。
+        assertTrue(LayoutResolver.isVisible(LayoutRules.DEFAULT, "meSections", "chat_entry"))
         val me = LayoutResolver.visibleIds(LayoutRules.DEFAULT, "meSections", listOf("settings"))
         assertTrue("settings" in me)
-        assertFalse("chat_entry" in me)
+        assertTrue("chat_entry" in me)
     }
 }

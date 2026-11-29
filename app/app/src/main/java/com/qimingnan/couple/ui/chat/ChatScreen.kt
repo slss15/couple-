@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -73,6 +74,8 @@ private fun chatTime(ts: Long): String =
 fun ChatScreen(
     vm: ChatViewModel,
     modifier: Modifier = Modifier,
+    // 全屏页需要一个可见的返回入口：之前只能靠系统返回手势/按键（真机上找不到怎么退出）。
+    onClose: () -> Unit = {},
     onOpenScheduled: () -> Unit = {},
     scheduledVm: ScheduledViewModel = androidx.hilt.navigation.compose.hiltViewModel(),
 ) {
@@ -112,7 +115,7 @@ fun ChatScreen(
     }
 
     Column(modifier.fillMaxSize().imePadding()) {
-        ChatHeader(name = state.partnerName, online = state.partnerOnline, typing = state.partnerTyping, onOpenScheduled = onOpenScheduled)
+        ChatHeader(name = state.partnerName, online = state.partnerOnline, typing = state.partnerTyping, onBack = onClose, onOpenScheduled = onOpenScheduled)
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.empty) {
@@ -232,13 +235,16 @@ fun ChatScreen(
 private const val RECALL_WINDOW_MS = 120_000L
 
 @Composable
-private fun ChatHeader(name: String, online: Boolean, typing: Boolean, onOpenScheduled: () -> Unit = {}) {
+private fun ChatHeader(name: String, online: Boolean, typing: Boolean, onBack: () -> Unit = {}, onOpenScheduled: () -> Unit = {}) {
     val t = LocalCoupleTokens.current
     Surface(color = t.colors.surfaceContainer, contentColor = t.colors.onSurface) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = t.spacing.md, vertical = t.spacing.sm),
+            Modifier.fillMaxWidth().padding(start = t.spacing.xs, end = t.spacing.md, top = t.spacing.xs, bottom = t.spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            IconButton(onClick = onBack, modifier = Modifier.size(t.spacing.minTouchTarget)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = t.colors.onSurface)
+            }
             StatusDot(if (online) t.colors.success else t.colors.onSurfaceVariant)
             Spacer(Modifier.width(t.spacing.sm))
             Column {

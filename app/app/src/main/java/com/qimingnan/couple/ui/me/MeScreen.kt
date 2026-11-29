@@ -122,7 +122,13 @@ fun MeScreen(
                     val couple = s.couple
                     val partner = s.partner
                     if (couple != null && partner != null) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
+                        // 这一行同时是「进聊天」的入口：聊天是主功能，不能只靠后台布局里的
+                        // 可选 meSections 项（默认布局没下发时整页就没有任何入口，真机走查发现的）。
+                        Row(
+                            Modifier.fillMaxWidth().clickable(onClick = onOpenChat).padding(vertical = t.spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(t.spacing.sm),
+                        ) {
                             val online = s.partnerPresence?.online == true
                             StatusDot(if (online) t.colors.success else t.colors.outline)
                             Text(
@@ -130,7 +136,9 @@ fun MeScreen(
                                     stringResource(if (online) R.string.online else R.string.offline),
                                 style = t.typography.title,
                                 color = t.colors.onSurface,
+                                modifier = Modifier.weight(1f),
                             )
+                            Text("›", style = t.typography.title, color = t.colors.onSurfaceVariant)
                         }
                         KeyValueRow("", stringResource(R.string.me_paired_at, dateFmt.format(Date(couple.pairedAt))))
                         KeyValueRow("Couple ID", couple.id)

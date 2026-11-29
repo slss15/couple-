@@ -469,8 +469,13 @@ object DemoBackend {
                 hasMore = rest.size > limit
             }
             before != null -> {
+                // 游标指向的消息不在演示内存里（重启后本地库还有更早的消息就会这样）：
+                // 真服务端对未知游标返回空页，这里也返回空页而不是 404 ——
+                // 之前返回 404，聊天页一进来就挂一行红色的「HTTP 404 Demo」。
                 val index = ordered.indexOfFirst { it.id == before }
-                if (index < 0) return 404 to err("MESSAGE_NOT_FOUND", "no message $before")
+                if (index < 0) return 200 to CoupleJson.encodeToString(
+                    ChatPage.serializer(), ChatPage(emptyList(), hasMore = false),
+                )
                 val older = ordered.take(index)
                 page = older.takeLast(limit)
                 hasMore = older.size > limit
@@ -569,7 +574,9 @@ object DemoBackend {
                 ?: return 400 to err("VALIDATION_ERROR", "upToId required")
             val ordered = chatMessages.sortedWith(compareBy({ it.createdAt }, { it.id }))
             val incoming = ordered.indexOfFirst { it.id == upToId }
-            if (incoming < 0) return 404 to err("MESSAGE_NOT_FOUND", "no message $upToId")
+            // 游标指向的消息不在演示内存里（重启后本地库还留着上次的已读位置）：
+            // 当作「没有更新」直接 204，而不是 404 —— 否则聊天页一进来就报错。
+            if (incoming < 0) return 204 to ""
             val current = demoMyReadUpTo?.let { id -> ordered.indexOfFirst { it.id == id } } ?: -1
             if (incoming > current) {
                 demoMyReadUpTo = upToId
@@ -898,6 +905,8 @@ class DemoInterceptor(private val now: () -> Long = System::currentTimeMillis) :
     }
 
     private fun json(req: Request, code: Int, body: String): Response {
+        // 演示后端是进程内拦截器，没有 OkHttp 日志；出错时打一行，方便定位是哪个路由。
+        if (code >= 400) android.util.Log.w("DemoBackend", "HTTP " + code + " " + req.method + " " + req.url.encodedPath + " -> " + body.take(120))
         return Response.Builder()
             .request(req)
             .protocol(Protocol.HTTP_1_1)

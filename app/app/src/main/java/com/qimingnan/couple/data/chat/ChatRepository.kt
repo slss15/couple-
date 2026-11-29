@@ -156,9 +156,23 @@ class ChatRepository @Inject constructor(
                 _partnerReadUpTo.value = state.partnerReadUpTo
                 _error.value = null
             }.onFailure {
-                _error.value = it.message ?: it.javaClass.simpleName
+                _error.value = friendlyError(it)
             }
         }
+    }
+
+    /** 异常转成人话：之前直接把 e.message 显示给用户，界面上会挂出「HTTP 404 Demo」这种。 */
+    private fun friendlyError(t: Throwable): String = when {
+        t is java.net.UnknownHostException || t is java.net.ConnectException || t is java.net.SocketTimeoutException ->
+            "网络不太稳定，稍后再试"
+        t is retrofit2.HttpException -> when (t.code()) {
+            401, 403 -> "登录状态失效，重新打开应用试试"
+            404 -> "这条消息在服务器上找不到了"
+            in 500..599 -> "服务器出了点问题，稍后再试"
+            else -> "操作没成功（HTTP " + t.code() + "）"
+        }
+        t is java.io.IOException -> "网络不太稳定，稍后再试"
+        else -> t.message?.takeIf { it.isNotBlank() && it.length < 60 } ?: "出错了，稍后再试"
     }
 
     /** 上滑加载更早的一页（before = 本地最旧的已确认消息）。 */
@@ -171,7 +185,7 @@ class ChatRepository @Inject constructor(
                 _hasMore.value = page.hasMore
                 hasMoreInitialized = true
             }
-            .onFailure { _error.value = it.message ?: it.javaClass.simpleName }
+            .onFailure { _error.value = friendlyError(it) }
     }
 
     /** 本地插入 PENDING 行并交给 worker；返回新消息 id（供 UI 立即定位）。 */

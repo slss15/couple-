@@ -215,6 +215,7 @@ fun MainShell(
             // 必须先关聊天页：下面是 if (showChat) { ...; return }，只置 showScheduled
             // 的话 ScheduledScreen 永远走不到，点「定时消息」没反应、返回键还要按两次。
             onOpenScheduled = { showChat = false; showScheduled = true },
+            onClose = { showChat = false },
             modifier = Modifier.fillMaxSize().background(t.colors.background).statusBarsPadding(),
         )
         return
