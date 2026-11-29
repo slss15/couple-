@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
@@ -44,6 +45,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
@@ -125,8 +128,28 @@ fun ScheduledScreen(vm: ScheduledViewModel, onBack: () -> Unit, modifier: Modifi
             }
         }
         if (items.isEmpty()) {
+            // 和经期页的空状态同构：图标 + 标题 + 说明，比孤零零一行灰字更像「这里还没东西」。
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.sched_empty), style = t.typography.body, color = t.colors.onSurfaceVariant)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(t.spacing.sm),
+                    modifier = Modifier.padding(horizontal = t.spacing.xl),
+                ) {
+                    Icon(
+                        Icons.Filled.DateRange,
+                        contentDescription = null,
+                        tint = t.colors.onSurfaceVariant,
+                        modifier = Modifier.size(40.dp),
+                    )
+                    // 标题不重复页头那个「定时消息」，这里说的是「现在没有内容」。
+                    Text("还没有定时消息", style = t.typography.title, color = t.colors.onSurface)
+                    Text(
+                        stringResource(R.string.sched_empty),
+                        style = t.typography.body,
+                        color = t.colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         } else {
             LazyColumn(
