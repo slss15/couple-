@@ -153,6 +153,9 @@ class UpdateRepository @Inject constructor(
             reason = cached?.reason?.takeIf { latest != null },
             peer = cached?.peer,
             shizuku = installer.shizukuState(),
+            // 「稍后」要跨进程存活：只放内存的话每次冷启动都会再弹一次更新框
+            // （调试时一上午弹了十几次，用户更烦）。
+            dismissedVersionCode = prefs.getInt(KEY_DISMISSED_CODE, 0).takeIf { it > 0 },
         )
     }
 
@@ -482,7 +485,10 @@ class UpdateRepository @Inject constructor(
     }
 
     /** Show the prompt again (「查看更新」 in 我的). */
-    fun reopen() = _state.update { it.copy(dismissedVersionCode = null) }
+    fun reopen() {
+        prefs.edit().remove(KEY_DISMISSED_CODE).apply()
+        _state.update { it.copy(dismissedVersionCode = null) }
+    }
 
     /**
      * OTA §9-4 后台预下载：自动检查发现可选更新且当前 非计费网络 + 电量不低 时，只下载不安装
@@ -512,6 +518,7 @@ class UpdateRepository @Inject constructor(
 
     fun dismiss() = _state.update { s ->
         if (s.force || s.available == null) s else s.copy(dismissedVersionCode = s.available.versionCode)
+            .also { prefs.edit().putInt(KEY_DISMISSED_CODE, s.available.versionCode).apply() }
     }
 
     /** 「立即更新」: install right away if already downloaded, else start/continue the background download. */
@@ -714,6 +721,8 @@ class UpdateRepository @Inject constructor(
         private const val KEY_LAST_CHECK = "last_check_at"
         private const val KEY_RESPONSE = "last_response"
         private const val KEY_HIGHEST_SEEN = "highest_seen_version_code"
+    /** 用户点过「稍后」的版本号；同一版本不再弹，手动检查更新时会清掉。 */
+    private const val KEY_DISMISSED_CODE = "dismissed_version_code"
         private const val KEY_PENDING_FROM = "health_pending_from"
         private const val KEY_PENDING_TO = "health_pending_to"
         private const val KEY_PENDING_AT = "health_pending_at"
