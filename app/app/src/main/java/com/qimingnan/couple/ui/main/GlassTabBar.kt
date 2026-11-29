@@ -171,9 +171,13 @@ private fun GlassSurface(
     // 真·背景模糊：hazeChild 会把内容侧（Modifier.haze）录下来的画面按 blurRadius 模糊后
     // 画在这里。之前那套「半透明渐变 + 高光带」只是画出来的假玻璃，后面根本没有东西可糊。
     // fallbackTint 在拿不到 RenderEffect 的低版本机型上退化成半透明底色，不会变透明块。
+    // 深色主题下不能拿 surface 当染色：它本身就是近黑，叠在深色内容上还是黑的，
+    // 底栏会变成一块不透明的黑板（真机上就是这个问题）。深色改用浅色的 onSurface 提亮，
+    // 才看得出「一层浮在内容上的玻璃」。
     val hazeStyle = HazeStyle(
         backgroundColor = if (t.isDark) t.colors.surfaceContainer.copy(alpha = 0.55f) else t.colors.surface.copy(alpha = 0.42f),
-        tint = HazeTint(t.colors.surface.copy(alpha = if (t.isDark) 0.42f else 0.55f)),
+        tint = if (t.isDark) HazeTint(t.colors.onSurface.copy(alpha = 0.16f))
+        else HazeTint(t.colors.surface.copy(alpha = 0.55f)),
         blurRadius = if (isLiquid) 32.dp else 18.dp,
         noiseFactor = if (isLiquid) 0.10f else 0.06f,
     )

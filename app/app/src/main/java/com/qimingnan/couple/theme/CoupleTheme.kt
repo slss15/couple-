@@ -9,6 +9,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -94,7 +95,8 @@ fun CoupleTheme(settings: AppSettings, content: @Composable () -> Unit) {
         DarkMode.Light -> false
         DarkMode.Dark -> true
     }
-    val base = CoupleColors.from(ThemeSeeds.palette(settings.themeSeed, dark))
+    // 调色板每次重组都重建的话，MaterialTheme 的所有读者会一起失效重组；它是纯函数，remember 住。
+    val base = remember(settings.themeSeed, dark) { CoupleColors.from(ThemeSeeds.palette(settings.themeSeed, dark)) }
     val colors = if (settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val ctx = LocalContext.current
         base.withScheme(if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx))
@@ -102,7 +104,7 @@ fun CoupleTheme(settings: AppSettings, content: @Composable () -> Unit) {
     val tokens = CoupleTokens(
         id = (if (settings.dynamicColor) "dynamic" else settings.themeSeed) + if (dark) "-dark" else "-light",
         isDark = dark, colors = colors,
-        typography = CoupleTypography().scaled(settings.fontSize.scale),
+        typography = remember(settings.fontSize) { CoupleTypography().scaled(settings.fontSize.scale) },
     )
     CoupleTheme(darkTheme = dark, tokens = tokens, content = content)
 }

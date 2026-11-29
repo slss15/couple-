@@ -164,7 +164,8 @@ fun MainShell(
         // 快捷入口临时打开的隐藏页不受「可见 Tab」约束，否则会被立刻弹回首页。
         if (tab == pinnedTab) return@LaunchedEffect
         val resolved = TabVisibility.resolveSelected(tab.layoutId, allIds, settings.hiddenTabs)
-        val resolvedTab = MainTab.entries.first { it.layoutId == resolved }
+        // firstOrNull：布局下发未知 id 时不要 NoSuchElementException 崩在启动路径上。
+        val resolvedTab = MainTab.entries.firstOrNull { it.layoutId == resolved } ?: return@LaunchedEffect
         val pluginOk = resolvedTab.pluginId == null ||
             com.qimingnan.couple.data.plugin.PluginRegistry.isEnabled(resolvedTab.pluginId, settings.disabledPlugins)
         if (!pluginOk || resolvedTab !in visibleTabs) {
@@ -345,6 +346,9 @@ fun MainShell(
         GlassNavigationBar(
             style = settings.glassStyle,
             hazeState = hazeState,
+            // 从 Scaffold 的 bottomBar 挪到外层 Box 之后必须自己 align：Box 默认是 TopStart，
+            // 不写这一行底栏会跑到屏幕顶上去（真机上就是这么发现的）。
+            modifier = Modifier.align(Alignment.BottomCenter),
             itemCount = visibleTabs.size,
             onDragSelect = { index ->
                 visibleTabs.getOrNull(index)?.let { item ->

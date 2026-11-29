@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -1209,6 +1210,8 @@ internal fun AmountKeypad(
             return
         }
         if (AmountExpression.canAppendDigit(expr, d)) expr += d
+        // 每次按键都同步出去：向导顶部的大金额直接显示这个值，不然打字时一直是 0.00。
+        onValueChange(expr)
     }
     fun pressDot() {
         error = null
@@ -1218,11 +1221,13 @@ internal fun AmountKeypad(
             expr.last() in "+-×÷" -> expr + "0."
             else -> expr + "."
         }
+        onValueChange(expr)
     }
     fun pressOperator(op: Char) {
         error = null
         if (expr.isEmpty()) return
         expr = if (expr.last() in "+-×÷") expr.dropLast(1) + op else expr + op
+        onValueChange(expr)
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1238,12 +1243,22 @@ internal fun AmountKeypad(
             Text("＝ ${evaluated.toPlainString()}", style = t.typography.body, color = t.colors.primary, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
         }
         error?.let { Text(it, style = t.typography.caption, color = t.colors.error) }
-        val digitColors = ButtonDefaults.buttonColors(containerColor = t.colors.surfaceContainer, contentColor = t.colors.onSurface)
+        // 抽屉底已经是 surfaceContainer：数字键再用同一个色就看不见了（真机上整片按键消失）。
+        // 数字键用 surface（比抽屉深/浅一档），运算符用 surfaceVariant，三层次才分得开。
+        val digitColors = ButtonDefaults.buttonColors(containerColor = t.colors.surface, contentColor = t.colors.onSurface)
         val opColors = ButtonDefaults.buttonColors(containerColor = t.colors.surfaceVariant, contentColor = t.colors.onSurface)
         @Composable
         fun Key(label: String, colors: androidx.compose.material3.ButtonColors = digitColors, weight: Float = 1f, onClick: () -> Unit) {
-            Button(onClick = onClick, colors = colors, shape = t.shapes.large, modifier = Modifier.weight(weight).height(52.dp)) {
-                Text(label, style = t.typography.title)
+            Button(
+                onClick = onClick,
+                colors = colors,
+                shape = t.shapes.large,
+                // 默认 contentPadding 左右各 24dp，四列键位里只剩 ~39dp 放字，
+                // 「删除」这种两个汉字会换行、第二行被 52dp 高度裁掉（真机上看到的）。
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                modifier = Modifier.weight(weight).height(52.dp),
+            ) {
+                Text(label, style = t.typography.title, maxLines = 1)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1267,11 +1282,11 @@ internal fun AmountKeypad(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Key(".") { pressDot() }
             Key("0") { pressDigit('0') }
-            Key("删除") { expr = expr.dropLast(1); error = null }
+            Key("删除") { expr = expr.dropLast(1); error = null; onValueChange(expr) }
             Key("+", onClick = { pressOperator('+') }, colors = opColors)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Key("C 清空", onClick = { expr = ""; error = null })
+            Key("C 清空", onClick = { expr = ""; error = null; onValueChange(expr) })
             Button(
                 onClick = {
                     val result = AmountExpression.evaluate(expr)

@@ -74,6 +74,8 @@ fun PeriodScreen(vm: PeriodViewModel, modifier: Modifier = Modifier) {
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { adding = true },
+                // 底栏是浮层：不补 inset，FAB 会整块藏在玻璃栏后面。
+                modifier = Modifier.padding(bottom = com.qimingnan.couple.ui.components.LocalBottomBarInset.current),
                 containerColor = t.colors.primaryContainer,
                 contentColor = t.colors.onPrimaryContainer,
             ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.period_add)) }

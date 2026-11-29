@@ -183,7 +183,10 @@ private fun HomeTopBar(greeting: String, avatarGlyph: String, dateLabel: String)
 @Composable
 private fun HeroCard(days: Long?, partnerName: String?, partnerOnline: Boolean) {
     val t = LocalCoupleTokens.current
-    Box(Modifier.fillMaxWidth().height(228.dp).clip(t.shapes.large)) {
+    // 固定 228dp 在大字号下会把 62sp 的数字裁掉（下面有 clip），高度跟着字体缩放一起长。
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val heroScale = (fontScale * (t.typography.body.fontSize.value / 15f)).coerceIn(1f, 1.8f)
+    Box(Modifier.fillMaxWidth().height(228.dp * heroScale).clip(t.shapes.large)) {
         SunsetArt(Modifier.fillMaxSize())
         Box(
             Modifier.fillMaxSize().background(

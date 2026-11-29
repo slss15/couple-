@@ -27,6 +27,7 @@ import com.qimingnan.couple.data.ledger.*
 import com.qimingnan.couple.theme.LocalCoupleTokens
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qimingnan.couple.ui.components.*
+import java.io.File
 import java.time.LocalDate
 import java.util.UUID
 
@@ -65,6 +66,58 @@ internal fun LedgerEntryWizard(
             if (value !in current) current += value
         }
         photoUrisText = current.joinToString("\n")
+    }
+    // 拍照：系统相机把照片写进 filesDir/ledger-photos，再用 FileProvider 授权它写这一个 URI。
+    // 不用 cacheDir —— cache 会被系统清掉，清掉之后账目里的照片就空白了。
+    var cameraUri by remember { mutableStateOf<Uri?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        val uri = cameraUri
+        cameraUri = null
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (saved) {
+            val current = photoUris.toMutableList()
+            if (current.size < 9 && uri.toString() !in current) current += uri.toString()
+            photoUrisText = current.joinToString("\n")
+        } else {
+            // 用户在相机里取消了：把刚建的空文件删掉，别在 filesDir 里留垃圾。
+            runCatching { File(uri.path ?: "").delete() }
+        }
+    }
+    // 清单里声明了 CAMERA（扫码要用），所以 ACTION_IMAGE_CAPTURE 必须真的持有这个权限，
+    // 否则系统直接 Permission Denial 拒绝拉起相机（真机 logcat 里就是这么报的）。
+    var pendingCameraFile by remember { mutableStateOf<File?>(null) }
+    fun launchCameraFor(file: File) {
+        runCatching {
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            cameraUri = uri
+            cameraLauncher.launch(uri)
+        }.onFailure {
+            cameraUri = null
+            runCatching { file.delete() }
+        }
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val file = pendingCameraFile
+        pendingCameraFile = null
+        if (granted && file != null) {
+            launchCameraFor(file)
+        } else {
+            file?.let { runCatching { it.delete() } }
+            android.widget.Toast.makeText(context, "没有相机权限，拍不了照片", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+    fun takePhoto() {
+        if (photoUris.size >= 9) return
+        val dir = File(context.filesDir, "ledger-photos").apply { mkdirs() }
+        val file = File(dir, "img-${System.currentTimeMillis()}.jpg")
+        val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            launchCameraFor(file)
+        } else {
+            pendingCameraFile = file
+            cameraPermission.launch(android.Manifest.permission.CAMERA)
+        }
     }
     val loans by vm.loans.collectAsStateWithLifecycle()
     val initialLoan = loans.firstOrNull { it.id == initialLoanId }
@@ -128,7 +181,8 @@ internal fun LedgerEntryWizard(
     ModalBottomSheet(
         onDismissRequest = { if (!saving) { releaseUnsavedPhotos(); onDismiss() } },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = t.colors.surface,
+        // surface 在深色下和 background 同色，抽屉会糊成一整块纯黑；用 surfaceContainer 才浮得起来。
+        containerColor = t.colors.surfaceContainer,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = { BottomSheetDefaults.DragHandle(color = t.colors.onSurfaceVariant.copy(alpha = 0.4f)) },
     ) {
@@ -148,8 +202,12 @@ internal fun LedgerEntryWizard(
                     TextButton(onClick = onDismiss, enabled = !saving) { Text("取消") }
                 }
                 StitchProgressCapsules(step, titles.size)
-                if (summary.isNotBlank()) PickedSummaryPill(summary)
-                Column(Modifier.weight(1f, fill = false).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(t.spacing.md)) {
+                // 第 1 步不显示「已选」条：金额本来就用 display 大字显示在上面，
+                // 这条重复信息会把键盘整体往下推，1080×1920 上「下一步」直接被屏幕底边裁掉。
+                if (step > 0 && summary.isNotBlank()) PickedSummaryPill(summary)
+                // weight 必须 fill：fill=false 时这一列只按内容高度撑开，键盘最后一行
+                // （下一步）会被挤出屏幕底边裁掉——1080×1920 的真机上就是这样。
+                Column(Modifier.weight(1f).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(t.spacing.md)) {
                     Text(titles[step], style = t.typography.title, color = t.colors.onSurface)
                     when {
                         step == 0 -> {
@@ -244,7 +302,12 @@ internal fun LedgerEntryWizard(
                             SectionCard(if (transfer) "确认转账" else if (repayment) "确认还钱" else "确认账目") {
                                 Text(centsText(draft.amountCents), style = t.typography.display, color = t.colors.primary)
                                 Text(if (transfer) (selectedAccount?.name ?: "账户已删除") + " → " + (selectedTo?.name ?: "账户已删除") else "账户：" + (selectedAccount?.name ?: "账户已删除"), style = t.typography.body, color = t.colors.onSurface)
-                                if (!transfer) Text(if (repayment) "借贷账户：${selectedLoanAccount?.name ?: "已删除"} · ${selectedLoan?.counterpartyType?.label.orEmpty()} · ${selectedLoan?.counterpartyName ?: "已删除"}" else "分类：$category · $detail", style = t.typography.body, color = t.colors.onSurface)
+                                if (!transfer) Text(
+                                    if (repayment) "借贷账户：${selectedLoanAccount?.name ?: "已删除"} · ${selectedLoan?.counterpartyType?.label.orEmpty()} · ${selectedLoan?.counterpartyName ?: "已删除"}"
+                                    // detail 是 null 时直接拼字符串会显示「分类：餐饮 · null」。
+                                    else "分类：" + category + (detail?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "（不细分）"),
+                                    style = t.typography.body, color = t.colors.onSurface,
+                                )
                                 if (selectedAccount != null && type != LedgerEntryType.INCOME && vm.balance(selectedAccount, entries) < draft.amountCents) {
                                     Text("本笔之后账户余额可能为负，仍可记账。", style = t.typography.caption, color = t.colors.warning)
                                 }
@@ -278,13 +341,16 @@ internal fun LedgerEntryWizard(
                                         }
                                     }
                                 }
-                                if (photoUris.size < 9) {
-                                    OutlinedButton(
-                                        onClick = { photoPicker.launch(arrayOf("image/*")) },
-                                        modifier = Modifier.size(72.dp),
-                                        contentPadding = PaddingValues(0.dp),
-                                    ) {
-                                        Icon(Icons.Filled.Add, contentDescription = "添加照片")
+                            }
+                            if (photoUris.size < 9) {
+                                // 两个入口平铺而不是一个「+」：拍照和从相册选是两种不同意图，
+                                // 塞进同一个加号里还得再点一次选。
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
+                                    OutlinedButton(onClick = { photoPicker.launch(arrayOf("image/*")) }, modifier = Modifier.weight(1f)) {
+                                        Text("从相册选")
+                                    }
+                                    OutlinedButton(onClick = { takePhoto() }, modifier = Modifier.weight(1f)) {
+                                        Text("拍照")
                                     }
                                 }
                             }

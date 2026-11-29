@@ -89,6 +89,18 @@
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
+        <!-- 记账照片拍照：系统相机把照片写进我们的 filesDir，通过 FileProvider 授权它写这一个 URI。
+             grantUriPermissions + exported=false：只有被我们显式授权的应用（系统相机）能写。 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- ML Kit 条码模型随 APK 打包（bundled），无需 Play 服务下载 -->
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"

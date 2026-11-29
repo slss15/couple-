@@ -114,7 +114,8 @@ fun FeedScreen(
             last >= info.totalItemsCount - 3
         }
     }
-    LaunchedEffect(atEnd) { if (atEnd) vm.loadMore() }
+    // 只 key atEnd 的话，加载回来的一页填不满屏幕时 atEnd 一直是 true，分页会停住。
+    LaunchedEffect(atEnd, state.rows.size) { if (atEnd) vm.loadMore() }
 
     Box(modifier.fillMaxSize()) {
         if (state.empty) {
@@ -156,7 +157,11 @@ fun FeedScreen(
             onClick = { publishing = true },
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
             text = { Text(stringResource(R.string.feed_publish)) },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(t.spacing.md),
+            // 底栏是浮在内容之上的玻璃层：不补这段 inset，FAB 会被压掉下半截（记账页一直是这么写的）。
+            modifier = Modifier.align(Alignment.BottomEnd).padding(
+                end = t.spacing.md,
+                bottom = t.spacing.md + com.qimingnan.couple.ui.components.LocalBottomBarInset.current,
+            ),
             containerColor = t.colors.primaryContainer,
             contentColor = t.colors.onPrimaryContainer,
         )
@@ -170,9 +175,18 @@ fun FeedScreen(
         state.error?.let {
             Text(
                 it,
-                modifier = Modifier.align(Alignment.BottomStart).padding(t.spacing.md),
+                // 和右下角 FAB 抢同一行：限宽 + 限行数，避免长错误信息钻到按钮底下。
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(
+                        start = t.spacing.md,
+                        end = 132.dp,
+                        bottom = t.spacing.md + com.qimingnan.couple.ui.components.LocalBottomBarInset.current,
+                    ),
                 style = t.typography.caption,
                 color = t.colors.error,
+                maxLines = 3,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
     }

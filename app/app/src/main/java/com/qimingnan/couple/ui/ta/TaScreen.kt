@@ -74,6 +74,8 @@ fun TaScreen(
                     onClick = { addingDay = true },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.ta_add_day)) },
+                    // 底栏是浮层：不补 inset，FAB 会整块藏在玻璃栏后面。
+                    modifier = Modifier.padding(bottom = com.qimingnan.couple.ui.components.LocalBottomBarInset.current),
                     containerColor = t.colors.primaryContainer,
                     contentColor = t.colors.onPrimaryContainer,
                 )
