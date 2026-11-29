@@ -156,30 +156,34 @@ private fun GlassSurface(
     // 只有液态玻璃才建动画：静态毛玻璃不需要每帧跑高光。
     val transition = if (isLiquid) rememberInfiniteTransition(label = "glass") else null
     // 动画值只在绘制阶段读（drawBehind 里），不参与重组。
-    val liquidState = transition?.animateFloat(
+    val sweep = transition?.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(5_200, easing = LinearEasing), RepeatMode.Restart),
-        label = "glass-shift",
+        animationSpec = infiniteRepeatable(tween(4_200, easing = LinearEasing), RepeatMode.Restart),
+        label = "glass-sweep",
     )
-    val driftState = transition?.animateFloat(
+    val drift = transition?.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(9_400, easing = LinearEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(7_600, easing = LinearEasing), RepeatMode.Reverse),
         label = "glass-drift",
     )
-    // 真·背景模糊：hazeChild 会把内容侧（Modifier.haze）录下来的画面按 blurRadius 模糊后
-    // 画在这里。之前那套「半透明渐变 + 高光带」只是画出来的假玻璃，后面根本没有东西可糊。
-    // fallbackTint 在拿不到 RenderEffect 的低版本机型上退化成半透明底色，不会变透明块。
-    // 深色主题下不能拿 surface 当染色：它本身就是近黑，叠在深色内容上还是黑的，
-    // 底栏会变成一块不透明的黑板（真机上就是这个问题）。深色改用浅色的 onSurface 提亮，
-    // 才看得出「一层浮在内容上的玻璃」。
+    // 真·背景模糊：hazeChild 把内容侧（Modifier.haze）录下来的画面按 blurRadius 模糊后画在这里。
+    // 参数按「看得见模糊」调：底色越透，背后的内容越透得出来；染色只负责压一点点色，
+    // 之前底色 0.42 + 染色 0.55 叠起来接近不透明，模糊等于白做。
     val hazeStyle = HazeStyle(
-        backgroundColor = if (t.isDark) t.colors.surfaceContainer.copy(alpha = 0.55f) else t.colors.surface.copy(alpha = 0.42f),
-        tint = if (t.isDark) HazeTint(t.colors.onSurface.copy(alpha = 0.16f))
-        else HazeTint(t.colors.surface.copy(alpha = 0.55f)),
-        blurRadius = if (isLiquid) 32.dp else 18.dp,
-        noiseFactor = if (isLiquid) 0.10f else 0.06f,
+        backgroundColor = if (t.isDark) t.colors.surfaceContainer.copy(alpha = 0.42f) else t.colors.surface.copy(alpha = 0.26f),
+        tint = if (t.isDark) HazeTint(t.colors.onSurface.copy(alpha = 0.10f))
+        else HazeTint(t.colors.surface.copy(alpha = 0.40f)),
+        // 模糊半径给足：18dp 在 1080p 上几乎看不出「糊」，像只是蒙了层色。
+        blurRadius = if (isLiquid) 40.dp else 24.dp,
+        noiseFactor = if (isLiquid) 0.12f else 0.07f,
+    )
+    // 边缘的「折射」：真实玻璃的边是一圈亮线，上缘最亮、下缘次之，中间几乎透明。
+    val rim = Brush.verticalGradient(
+        0f to t.colors.glassSpecular.copy(alpha = if (t.isDark) 0.30f else 0.90f),
+        0.42f to t.colors.glassSpecular.copy(alpha = if (t.isDark) 0.05f else 0.14f),
+        1f to t.colors.glassSpecular.copy(alpha = if (t.isDark) 0.12f else 0.34f),
     )
 
     Box(
@@ -187,65 +191,68 @@ private fun GlassSurface(
             // 深色下纯黑投影落在近黑背景上看不见，底栏失去「浮起」的分离感；
             // 深色改用一点主题色光晕，浅色仍用默认黑影。
             .shadow(
-                elevation = if (isLiquid) 22.dp else 14.dp,
+                elevation = if (isLiquid) 24.dp else 14.dp,
                 shape = shape,
                 clip = false,
-                ambientColor = if (t.isDark) t.colors.primaryContainer.copy(alpha = 0.35f) else t.colors.onSurface.copy(alpha = 0.30f),
-                spotColor = if (t.isDark) t.colors.primaryContainer.copy(alpha = 0.35f) else t.colors.onSurface.copy(alpha = 0.30f),
+                ambientColor = if (t.isDark) t.colors.primaryContainer.copy(alpha = 0.35f) else t.colors.onSurface.copy(alpha = 0.26f),
+                spotColor = if (t.isDark) t.colors.primaryContainer.copy(alpha = 0.35f) else t.colors.onSurface.copy(alpha = 0.26f),
             )
             .clip(shape)
             // 已经 clip(shape) 了，不需要再传 shape（传了会走 deprecated 重载）。
             .hazeChild(hazeState, hazeStyle)
+            .border(BorderStroke(1.dp, rim), shape)
             .drawBehind {
-                val liquid = liquidState?.value ?: 0f
-                val drift = driftState?.value ?: 0f
+                val s = sweep?.value ?: 0f
+                val d = drift?.value ?: 0f
                 val w = size.width
                 val h = size.height
-                // 顶部镜面高光：玻璃的"边"是亮的，不是暗的。
-                val specular = t.colors.glassSpecular.copy(alpha = if (t.isDark) 0.16f else 0.55f)
-                val stroke = 1.dp.toPx()
+                // 上缘再叠一道更实的镜面线，压住圆角处的断层。
                 drawLine(
                     brush = Brush.horizontalGradient(
-                        listOf(t.colors.glassSpecular.copy(alpha = 0f), specular, t.colors.glassSpecular.copy(alpha = 0f)),
+                        listOf(
+                            t.colors.glassSpecular.copy(alpha = 0f),
+                            t.colors.glassSpecular.copy(alpha = if (t.isDark) 0.22f else 0.75f),
+                            t.colors.glassSpecular.copy(alpha = 0f),
+                        ),
                     ),
-                    start = Offset(0f, stroke / 2f),
-                    end = Offset(w, stroke / 2f),
-                    strokeWidth = stroke,
+                    start = Offset(w * 0.10f, 0.5f),
+                    end = Offset(w * 0.90f, 0.5f),
+                    strokeWidth = 1.dp.toPx(),
                 )
-                // 底部一道很淡的暗边，把玻璃和背景分开（深色下用 background 压暗，
+                // 下缘一道很淡的暗边，把玻璃和背景分开（深色用 background 压暗，
                 // 不能用 onSurface —— 深色下它是浅色，会变成一条亮线）。
                 drawLine(
-                    color = if (t.isDark) t.colors.background.copy(alpha = 0.55f)
-                    else t.colors.onSurface.copy(alpha = 0.07f),
-                    start = Offset(w * 0.06f, h - stroke / 2f),
-                    end = Offset(w * 0.94f, h - stroke / 2f),
-                    strokeWidth = stroke,
+                    color = if (t.isDark) t.colors.background.copy(alpha = 0.50f)
+                    else t.colors.onSurface.copy(alpha = 0.06f),
+                    start = Offset(w * 0.08f, h - 0.5f),
+                    end = Offset(w * 0.92f, h - 0.5f),
+                    strokeWidth = 1.dp.toPx(),
                 )
                 if (isLiquid) {
-                    // 液态玻璃的两道流动高光：模糊底之上再叠一层会动的镜面，
-                    // 这才是"液态"和"磨砂"的差别。
-                    val bandX = w * liquid
+                    // 液态玻璃：一道亮的斜向扫光 + 一道主题色的缓慢漂移，
+                    // 叠在模糊底之上才有「流动的镜面」而不是「一块磨砂」。
+                    val sweepX = w * s
                     drawRect(
                         brush = Brush.linearGradient(
                             colors = listOf(
                                 t.colors.glassSpecular.copy(alpha = 0f),
-                                t.colors.glassSpecular.copy(alpha = if (t.isDark) 0.10f else 0.34f),
+                                t.colors.glassSpecular.copy(alpha = if (t.isDark) 0.16f else 0.55f),
                                 t.colors.glassSpecular.copy(alpha = 0f),
                             ),
-                            start = Offset(bandX - w * 0.28f, 0f),
-                            end = Offset(bandX + w * 0.28f, h),
+                            start = Offset(sweepX - w * 0.30f, 0f),
+                            end = Offset(sweepX + w * 0.10f, h),
                         ),
                     )
-                    val driftX = w * drift
+                    val driftX = w * d
                     drawRect(
                         brush = Brush.linearGradient(
                             colors = listOf(
                                 t.colors.primary.copy(alpha = 0f),
-                                t.colors.primary.copy(alpha = 0.22f),
+                                t.colors.primary.copy(alpha = if (t.isDark) 0.16f else 0.26f),
                                 t.colors.primary.copy(alpha = 0f),
                             ),
-                            start = Offset(driftX - w * 0.22f, h),
-                            end = Offset(driftX + w * 0.22f, 0f),
+                            start = Offset(driftX - w * 0.26f, h),
+                            end = Offset(driftX + w * 0.26f, 0f),
                         ),
                     )
                 }
