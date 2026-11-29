@@ -26,7 +26,9 @@ shizuku = "13.1.5"
 coil = "2.7.0"
 # 真正的背景模糊（玻璃质感）只有它靠得住：Compose 没有 backdrop blur，
 # 自己用 graphicsLayer 录内容再模糊要处理坐标系和每帧录制，Haze 已经封好了。
-haze = "1.0.0"
+# 1.0.0 把「能不能真模糊」的门槛写成 SDK_INT >= 32，而本机是 Android 12（API 31），
+# 于是静默退化成半透明色（看起来就是假玻璃）。1.1.0 降到 31，且仍用 Kotlin 2.0.21 / Compose 1.7.x。
+haze = "1.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
