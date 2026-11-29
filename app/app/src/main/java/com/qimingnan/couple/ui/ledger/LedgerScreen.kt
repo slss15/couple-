@@ -186,6 +186,9 @@ fun LedgerScreen(
     var showQuick by remember { mutableStateOf(false) }
     // 首页「记一笔」直达向导第 1 步：MainShell 把这个信号置真时打开弹窗。
     LaunchedEffect(autoOpenWizard) { if (autoOpenWizard) showQuick = true }
+    // 三个二级页共用同一个 scrollState：切页后沿用上一页的滚动位置，
+    // 新页会从中间开始显示（真机上「明细」一进来顶部三格就被切掉了）。
+    LaunchedEffect(subTab) { scrollState.scrollTo(0) }
     // 每分钟对一次表：跨天/跨月后统计页和账目列表要跟着走，否则新账目落在新月份却看不见。
     LaunchedEffect(Unit) {
         while (true) {
