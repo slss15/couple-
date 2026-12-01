@@ -215,7 +215,8 @@ fun FeedScreen(
         Dialog(onDismissRequest = { viewing = null }) {
             AsyncImage(
                 model = url,
-                contentDescription = null,
+                // 全屏看图是交互元素（点一下关闭），读屏需要名字。
+                contentDescription = "图片",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().clickable { viewing = null },
             )
@@ -344,7 +345,7 @@ private fun PostCard(
                     localImages.take(3).forEach { uri ->
                         AsyncImage(
                             model = uri,
-                            contentDescription = null,
+                            contentDescription = "动态图片",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.weight(1f).height(120.dp).clip(RoundedCornerShape(t.spacing.xs)),
                         )
@@ -358,7 +359,7 @@ private fun PostCard(
                         val thumb = mediaUrl(m.thumbKey ?: m.storageKey, m.thumbKey != null) ?: return@forEach
                         AsyncImage(
                             model = thumb,
-                            contentDescription = null,
+                            contentDescription = "动态图片",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .weight(1f)
@@ -500,7 +501,7 @@ private fun PublishContent(onDone: (String, List<Uri>) -> Unit, onCancel: () -> 
                     images.take(3).forEach { uri ->
                         AsyncImage(
                             model = uri,
-                            contentDescription = null,
+                            contentDescription = "待发布图片",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.weight(1f).height(84.dp).clip(RoundedCornerShape(t.spacing.xs)),
                         )

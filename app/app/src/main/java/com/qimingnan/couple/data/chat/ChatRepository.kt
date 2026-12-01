@@ -59,6 +59,10 @@ class ChatRepository @Inject constructor(
     private val _hasMore = MutableStateFlow(false)
     val hasMore: StateFlow<Boolean> = _hasMore.asStateFlow()
 
+    /** 正在向服务器同步（进聊天页/重连）。UI 用它区分「加载中」和「真的没有消息」。 */
+    private val _syncing = MutableStateFlow(false)
+    val syncing: StateFlow<Boolean> = _syncing.asStateFlow()
+
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
@@ -126,6 +130,7 @@ class ChatRepository @Inject constructor(
     /** 重连 / 进入聊天页 / 前台恢复：补拉新消息与已读状态。 */
     suspend fun catchUp() {
         catchUpMutex.withLock {
+            _syncing.value = true
             runCatching {
                 val lastKnown = dao.newestConfirmedId()
                 if (lastKnown == null) {
@@ -157,6 +162,8 @@ class ChatRepository @Inject constructor(
                 _error.value = null
             }.onFailure {
                 _error.value = friendlyError(it)
+            }.also {
+                _syncing.value = false
             }
         }
     }

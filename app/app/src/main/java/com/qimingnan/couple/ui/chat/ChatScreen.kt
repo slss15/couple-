@@ -2,6 +2,12 @@ package com.qimingnan.couple.ui.chat
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -118,7 +124,10 @@ fun ChatScreen(
         ChatHeader(name = state.partnerName, online = state.partnerOnline, typing = state.partnerTyping, onBack = onClose, onOpenScheduled = onOpenScheduled)
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (state.empty) {
+            if (state.empty && state.loading) {
+                // 首屏同步中：别显示「开始聊天吧」，那是把加载态当空态。
+                ChatSkeleton()
+            } else if (state.empty) {
                 ChatEmpty()
             } else {
                 LazyColumn(
@@ -262,6 +271,39 @@ private fun ChatHeader(name: String, online: Boolean, typing: Boolean, onBack: (
             }
         },
     )
+}
+
+@Composable
+private fun ChatSkeleton() {
+    val t = LocalCoupleTokens.current
+    val transition = rememberInfiniteTransition(label = "chat-skeleton")
+    val alpha by transition.animateFloat(
+        initialValue = 0.30f,
+        targetValue = 0.80f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
+        label = "chat-skeleton-alpha",
+    )
+    // 左右交替的几条占位气泡，尽量贴近真实聊天页的节奏。
+    Column(
+        Modifier.fillMaxSize().padding(t.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(t.spacing.sm),
+    ) {
+        listOf(0.62f, 0.44f, 0.72f, 0.38f, 0.55f).forEachIndexed { index, width ->
+            val mine = index % 2 == 1
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(width)
+                        .height(if (index % 3 == 0) 44.dp else 32.dp)
+                        .clip(t.shapes.medium)
+                        .background(t.colors.onSurfaceVariant.copy(alpha = alpha * 0.18f)),
+                )
+            }
+        }
+    }
 }
 
 @Composable

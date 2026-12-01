@@ -49,6 +49,8 @@ class ChatViewModel @Inject constructor(
         /** 我方每条消息的状态：已读 / 未读 / 发送中 / 失败（显示在气泡下方）。 */
         val receipts: Map<String, ReceiptStatus> = emptyMap(),
         val empty: Boolean = true,
+        /** 首屏还在同步、本地也没有消息：显示骨架而不是「还没有消息」。 */
+        val loading: Boolean = false,
         /** 伴侣正在输入（最后一次 typing=true 不超过 6 秒）。 */
         val partnerTyping: Boolean = false,
     )
@@ -58,6 +60,7 @@ class ChatViewModel @Inject constructor(
         val hasMore: Boolean = false,
         val error: String? = null,
         val partnerReadUpTo: String? = null,
+        val syncing: Boolean = false,
     )
 
     private val names = MutableStateFlow<Map<String, String>>(emptyMap())
@@ -69,8 +72,8 @@ class ChatViewModel @Inject constructor(
     private var readJob: Job? = null
 
     val state: StateFlow<UiState> = combine(
-        combine(repo.messages, repo.hasMore, repo.error, repo.partnerReadUpTo) { rows, hasMore, error, readUpTo ->
-            Core(rows, hasMore, error, readUpTo)
+        combine(repo.messages, repo.hasMore, repo.error, repo.partnerReadUpTo, repo.syncing) { rows, hasMore, error, readUpTo, syncing ->
+            Core(rows, hasMore, error, readUpTo, syncing)
         },
         names,
         combine(mqtt.presence, partnerTyping, ::Pair),
@@ -91,6 +94,7 @@ class ChatViewModel @Inject constructor(
             error = core.error,
             receipts = ChatReadReceipts.statuses(core.rows, core.partnerReadUpTo, selfId),
             empty = core.rows.isEmpty(),
+            loading = core.syncing && core.rows.isEmpty(),
             partnerTyping = typing,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
