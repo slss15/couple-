@@ -211,7 +211,13 @@ fun ChatScreen(
                 Modifier.fillMaxSize().background(t.colors.background).clickable { viewing = null },
                 contentAlignment = Alignment.Center,
             ) {
-                coil.compose.AsyncImage(model = model, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxWidth())
+                coil.compose.AsyncImage(
+                    model = model,
+                    // 全屏看图是交互元素（点一下关闭），给读屏一个名字，别留 null。
+                    contentDescription = "图片",
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -237,36 +243,25 @@ private const val RECALL_WINDOW_MS = 120_000L
 @Composable
 private fun ChatHeader(name: String, online: Boolean, typing: Boolean, onBack: () -> Unit = {}, onOpenScheduled: () -> Unit = {}) {
     val t = LocalCoupleTokens.current
-    Surface(color = t.colors.surfaceContainer, contentColor = t.colors.onSurface) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = t.spacing.xs, end = t.spacing.md, top = t.spacing.xs, bottom = t.spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(t.spacing.minTouchTarget)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = t.colors.onSurface)
-            }
-            StatusDot(if (online) t.colors.success else t.colors.onSurfaceVariant)
-            Spacer(Modifier.width(t.spacing.sm))
-            Column {
-                Text(name, style = t.typography.title, color = t.colors.onSurface)
-                Text(
-                    stringResource(
-                        when {
-                            typing -> R.string.chat_typing
-                            online -> R.string.online
-                            else -> R.string.offline
-                        },
-                    ),
-                    style = t.typography.caption,
-                    color = if (typing) t.colors.primary else t.colors.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.weight(1f))
+    com.qimingnan.couple.ui.components.PageHeader(
+        title = name,
+        onBack = onBack,
+        tinted = true,
+        subtitle = stringResource(
+            when {
+                typing -> R.string.chat_typing
+                online -> R.string.online
+                else -> R.string.offline
+            },
+        ),
+        subtitleColor = if (typing) t.colors.primary else t.colors.onSurfaceVariant,
+        leading = { StatusDot(if (online) t.colors.success else t.colors.onSurfaceVariant) },
+        actions = {
             IconButton(onClick = onOpenScheduled, modifier = Modifier.size(t.spacing.minTouchTarget)) {
                 Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.sched_open), tint = t.colors.onSurfaceVariant)
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable

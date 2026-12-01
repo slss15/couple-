@@ -116,17 +116,11 @@ fun ScheduledScreen(vm: ScheduledViewModel, onBack: () -> Unit, modifier: Modifi
     LaunchedEffect(Unit) { vm.errors.collect { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() } }
 
     Column(modifier.fillMaxSize()) {
-        Surface(color = t.colors.surfaceContainer, contentColor = t.colors.onSurface) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = t.spacing.xs, vertical = t.spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onBack, modifier = Modifier.size(t.spacing.minTouchTarget)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                }
-                Text(stringResource(R.string.sched_title), style = t.typography.title, color = t.colors.onSurface)
-            }
-        }
+        com.qimingnan.couple.ui.components.PageHeader(
+            title = stringResource(R.string.sched_title),
+            onBack = onBack,
+            tinted = true,
+        )
         if (items.isEmpty()) {
             // 和经期页的空状态同构：图标 + 标题 + 说明，比孤零零一行灰字更像「这里还没东西」。
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -86,13 +88,12 @@ fun KeepAliveScreen(onBack: () -> Unit, vm: KeepAliveViewModel = hiltViewModel()
         vm.refresh()
     }
 
-    Column(
-        Modifier.fillMaxSize().background(t.colors.background).statusBarsPadding()
-            .verticalScroll(rememberScrollState()).padding(t.spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(t.spacing.lg),
-    ) {
-        LinkButton("返回", onBack)
-        Text("后台保活", style = t.typography.headline, color = t.colors.onBackground)
+    Column(Modifier.fillMaxSize().background(t.colors.background).statusBarsPadding()) {
+        com.qimingnan.couple.ui.components.PageHeader(title = "后台保活", onBack = onBack)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(t.spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(t.spacing.lg),
+        ) {
         Text(
             "手机系统会冻结后台应用，导致收不到 TA 的消息。逐项处理下面标红的项目，返回本页会自动重新检查。",
             style = t.typography.body,
@@ -125,6 +126,17 @@ fun KeepAliveScreen(onBack: () -> Unit, vm: KeepAliveViewModel = hiltViewModel()
         }
 
         SectionCard("系统权限") {
+            // 体检是异步的：结果回来之前这里是个只有标题的空卡片，看起来像坏了。
+            if (s.checks.isEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = t.colors.primary,
+                    )
+                    Text("正在检查…", style = t.typography.body, color = t.colors.onSurfaceVariant)
+                }
+            }
             s.checks.forEach { item ->
                 val action = actionFor(item, notificationDenied, { perm -> notifLauncher.launch(perm) }, context) { openNotificationSettings() }
                 CheckRow(item = item, action = action)
@@ -223,6 +235,7 @@ fun KeepAliveScreen(onBack: () -> Unit, vm: KeepAliveViewModel = hiltViewModel()
             }
             SecondaryButton("立即重连", onClick = vm::reconnect)
         }
+    }
     }
 }
 

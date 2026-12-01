@@ -58,11 +58,13 @@ fun AnniversaryScreen(
     }
     val nearest = live.firstOrNull { AnniversaryLogic.nextOccurrence(it, today) != null }
     Column(modifier) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = t.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            if (showBack) IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = t.colors.onSurface) }
-            Text("纪念日", style = t.typography.headline, color = t.colors.onSurface, modifier = Modifier.weight(1f))
-            TextButton(onClick = { editing = null; editorOpen = true }) { Text("＋ 新增") }
-        }
+        com.qimingnan.couple.ui.components.PageHeader(
+            title = "纪念日",
+            onBack = if (showBack) onBack else null,
+            actions = {
+                TextButton(onClick = { editing = null; editorOpen = true }) { Text("＋ 新增") }
+            },
+        )
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(t.spacing.lg), verticalArrangement = Arrangement.spacedBy(t.spacing.lg)) {
             val start = live.filter { it.type == AnniversaryType.LOVE }.mapNotNull(::originalDate).minOrNull()
             Surface(color = t.colors.primaryContainer, shape = t.shapes.large, modifier = Modifier.fillMaxWidth()) {

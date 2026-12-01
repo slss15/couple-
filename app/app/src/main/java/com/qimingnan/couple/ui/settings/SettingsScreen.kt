@@ -144,10 +144,7 @@ fun SettingsScreen(
         keepAliveVm.setEnabled(granted)
     }
     Column(modifier) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = t.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = t.colors.onSurface) }
-            Text("设置", style = t.typography.headline, color = t.colors.onSurface)
-        }
+        com.qimingnan.couple.ui.components.PageHeader(title = "设置", onBack = onBack)
         Column(
             Modifier.fillMaxSize().verticalScroll(scrollState).padding(t.spacing.lg)
             // 底栏浮在内容上，末尾留出它的高度，否则最后一项被压在栏下面。

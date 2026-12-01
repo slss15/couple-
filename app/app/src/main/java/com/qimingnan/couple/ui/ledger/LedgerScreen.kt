@@ -239,46 +239,27 @@ fun LedgerScreen(
     // 页头留给标题和外观开关，不再挤一个按钮。
     Box(modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(
-                // 有返回键时让图标左边缘落在内容的 16dp 上；没有返回键时标题自己对齐 16dp。
-                start = if (showBack) t.spacing.xs else t.spacing.lg,
-                end = t.spacing.lg,
-                top = t.spacing.sm,
-                bottom = t.spacing.xs,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (showBack) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回", tint = t.colors.onSurface) }
-            // 标题用 weight(fill = false)：Row 先量非加权子项（两个胶囊），标题拿剩下的宽度。
-            // 这样把字号调到 1.3x（或系统字体再放大）时，是标题变省略号，而不是把胶囊挤出屏幕。
-            Text(
-                "记账",
-                style = t.typography.headline,
-                color = t.colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Spacer(Modifier.width(t.spacing.sm))
-            // 底栏质感快捷开关：设置 → 底栏质感里也有，但藏得深。这里一键在
-            // 毛玻璃 / 液态玻璃之间切，切完立刻能看见底栏的变化。
-            val nextGlass = if (settings.glassStyle == GlassStyle.Liquid) GlassStyle.Frosted else GlassStyle.Liquid
-            Surface(
-                onClick = { settingsVm.setGlassStyle(nextGlass) },
-                modifier = Modifier.minimumInteractiveComponentSize(),
-                shape = t.shapes.pill,
-                // 实底而不是「透明 + 描边」：整圈 outline 在两个主题下都像画了个框，没有材质感。
-                color = t.colors.surfaceContainer,
-                contentColor = t.colors.onSurfaceVariant,
-            ) {
-                Text(
-                    settings.glassStyle.label,
-                    style = t.typography.caption,
-                    modifier = Modifier.padding(horizontal = t.spacing.sm, vertical = 6.dp),
-                )
-            }
-        }
+        com.qimingnan.couple.ui.components.PageHeader(
+            title = "记账",
+            onBack = if (showBack) onBack else null,
+            actions = {
+                val nextGlass = if (settings.glassStyle == GlassStyle.Liquid) GlassStyle.Frosted else GlassStyle.Liquid
+                Surface(
+                    onClick = { settingsVm.setGlassStyle(nextGlass) },
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                    shape = t.shapes.pill,
+                    // 实底而不是「透明 + 描边」：整圈 outline 在两个主题下都像画了个框，没有材质感。
+                    color = t.colors.surfaceContainer,
+                    contentColor = t.colors.onSurfaceVariant,
+                ) {
+                    Text(
+                        settings.glassStyle.label,
+                        style = t.typography.caption,
+                        modifier = Modifier.padding(horizontal = t.spacing.sm, vertical = t.spacing.xs),
+                    )
+                }
+            },
+        )
         LedgerSegmented(subTab, onSubTabChange)
         // 三种切换方式：点顶部、长按底栏「记账」图标后左右滑、在页面内容上左右滑。
         Box(

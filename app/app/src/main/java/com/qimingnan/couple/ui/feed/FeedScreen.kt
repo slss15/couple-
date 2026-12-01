@@ -435,15 +435,15 @@ private fun PublishContent(onDone: (String, List<Uri>) -> Unit, onCancel: () -> 
         modifier = Modifier.fillMaxSize().imePadding(),
         containerColor = t.colors.background,
         topBar = {
-            Row(Modifier.fillMaxWidth().padding(horizontal = t.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onCancel, modifier = Modifier.size(t.spacing.minTouchTarget)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                }
-                Text(stringResource(R.string.feed_publish), style = t.typography.headline, color = t.colors.onBackground, modifier = Modifier.weight(1f))
-                TextButton(
-                    onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                ) { Text(stringResource(R.string.feed_pick_image)) }
-            }
+            com.qimingnan.couple.ui.components.PageHeader(
+                title = stringResource(R.string.feed_publish),
+                onBack = onCancel,
+                actions = {
+                    TextButton(
+                        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    ) { Text(stringResource(R.string.feed_pick_image)) }
+                },
+            )
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().padding(t.spacing.md)) {

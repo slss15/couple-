@@ -124,11 +124,13 @@ enum class BannerKind { Info, Success, Error, Warning }
 @Composable
 fun StatusBanner(text: String, kind: BannerKind, modifier: Modifier = Modifier) {
     val t = LocalCoupleTokens.current
+    // 语义色直接铺满整条太压：warning 在浅色主题里是深芥末黄，一整块实心在奶油底上很跳，
+    // 反而比它要提醒的内容更抢眼。改成 14% 淡染底 + 语义色文字，层级更轻，对比依然够。
     val (bg, fg) = when (kind) {
         BannerKind.Info -> t.colors.secondaryContainer to t.colors.onSecondaryContainer
-        BannerKind.Success -> t.colors.success to t.colors.onSuccess
-        BannerKind.Error -> t.colors.error to t.colors.onError
-        BannerKind.Warning -> t.colors.warning to t.colors.onWarning
+        BannerKind.Success -> t.colors.success.copy(alpha = 0.14f) to t.colors.success
+        BannerKind.Error -> t.colors.error.copy(alpha = 0.14f) to t.colors.error
+        BannerKind.Warning -> t.colors.warning.copy(alpha = 0.14f) to t.colors.warning
     }
     Surface(color = bg, contentColor = fg, shape = t.shapes.medium, modifier = modifier.fillMaxWidth()) {
         Text(text, style = t.typography.body, modifier = Modifier.padding(t.spacing.md))
