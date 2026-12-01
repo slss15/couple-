@@ -201,7 +201,7 @@ internal fun LedgerEntryWizard(
                     }
                     TextButton(onClick = onDismiss, enabled = !saving) { Text("取消") }
                 }
-                StitchProgressCapsules(step, titles.size)
+                StitchProgressCapsules(step = step, total = titles.size)
                 // 第 1 步不显示「已选」条：金额本来就用 display 大字显示在上面，
                 // 这条重复信息会把键盘整体往下推，1080×1920 上「下一步」直接被屏幕底边裁掉。
                 if (step > 0 && summary.isNotBlank()) PickedSummaryPill(summary)

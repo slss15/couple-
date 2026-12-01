@@ -16,6 +16,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -76,9 +78,9 @@ fun <T> LongPressReorderableColumn(
         var displayedOrder by remember { mutableStateOf(ids) }
         var session by remember { mutableStateOf<DragReorderSession?>(null) }
         var pendingOrder by remember { mutableStateOf<List<String>?>(null) }
-        var saveRevision by remember { mutableStateOf(0) }
+        var saveRevision by remember { mutableIntStateOf(0) }
         var saveFailed by remember { mutableStateOf(false) }
-        var pointerY by remember { mutableStateOf(0f) }
+        var pointerY by remember { mutableFloatStateOf(0f) }
         var origin by remember { mutableStateOf(Offset.Zero) }
         var visibleBounds by remember { mutableStateOf(Rect.Zero) }
         val latestIds by rememberUpdatedState(ids)

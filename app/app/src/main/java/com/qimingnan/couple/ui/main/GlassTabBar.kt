@@ -51,6 +51,9 @@ import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
 import com.qimingnan.couple.theme.LocalCoupleTokens
 
+/** 底栏与二级页浮层共用的圆角：30dp 比 shapes.large(20) 更「胶囊」，比 pill 更方。 */
+private val GlassShape = RoundedCornerShape(30.dp)
+
 @Composable
 fun GlassNavigationBar(
     style: GlassStyle,
@@ -76,7 +79,7 @@ fun GlassNavigationBar(
             modifier = Modifier.fillMaxWidth().then(
                 if (itemCount > 1) Modifier.tabBarSwipe(itemCount, swipeSelect) else Modifier,
             ),
-            shape = RoundedCornerShape(30.dp),
+            shape = GlassShape,
         ) {
             NavigationBar(
                 modifier = Modifier.fillMaxWidth(),
@@ -103,7 +106,7 @@ fun SecondaryTabOverlay(
         style = style,
         hazeState = hazeState,
         modifier = modifier.fillMaxWidth().heightIn(min = 108.dp),
-        shape = RoundedCornerShape(30.dp),
+        shape = GlassShape,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = t.spacing.lg, vertical = t.spacing.md),
@@ -121,7 +124,7 @@ fun SecondaryTabOverlay(
                     Surface(
                         onClick = { onSelect(index) },
                         modifier = Modifier.weight(1f).height(58.dp).graphicsLayer { scaleX = scale; scaleY = scale },
-                        shape = RoundedCornerShape(20.dp),
+                        shape = t.shapes.large,
                         // 未选中态靠底色分层，不靠整圈描边：深色主题里 surface 和 background 同色，
                         // 半透明底等于没有，只剩一圈发亮的边，正好是刚去掉的那种「白圈」。
                         color = if (selected) t.colors.primaryContainer.copy(alpha = 0.92f) else t.colors.surfaceContainer.copy(alpha = 0.72f),

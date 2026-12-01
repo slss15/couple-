@@ -100,8 +100,8 @@ fun daysTogether(from: Long, now: Long): Long = TimeUnit.MILLISECONDS.toDays(now
 @Composable
 fun FeedScreen(
     vm: FeedViewModel,
-    showAnniversaryCard: Boolean = true,
     modifier: Modifier = Modifier,
+    showAnniversaryCard: Boolean = true,
 ) {
     val t = LocalCoupleTokens.current
     val state by vm.state.collectAsStateWithLifecycle()
@@ -347,7 +347,7 @@ private fun PostCard(
                             model = uri,
                             contentDescription = "动态图片",
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.weight(1f).height(120.dp).clip(RoundedCornerShape(t.spacing.xs)),
+                            modifier = Modifier.weight(1f).height(120.dp).clip(t.shapes.small),
                         )
                     }
                 }
@@ -364,7 +364,7 @@ private fun PostCard(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(120.dp)
-                                .clip(RoundedCornerShape(t.spacing.xs))
+                                .clip(t.shapes.small)
                                 .clickable { mediaUrl(m.storageKey, false)?.let(onOpenImage) },
                         )
                     }
@@ -503,12 +503,12 @@ private fun PublishContent(onDone: (String, List<Uri>) -> Unit, onCancel: () -> 
                             model = uri,
                             contentDescription = "待发布图片",
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.weight(1f).height(84.dp).clip(RoundedCornerShape(t.spacing.xs)),
+                            modifier = Modifier.weight(1f).height(84.dp).clip(t.shapes.small),
                         )
                     }
                     if (images.size > 3) {
                         Box(
-                            Modifier.weight(1f).height(84.dp).clip(RoundedCornerShape(t.spacing.xs))
+                            Modifier.weight(1f).height(84.dp).clip(t.shapes.small)
                                 .background(t.colors.surfaceContainer),
                             contentAlignment = Alignment.Center,
                         ) { Text("+${images.size - 3}", style = t.typography.body, color = t.colors.onSurfaceVariant) }

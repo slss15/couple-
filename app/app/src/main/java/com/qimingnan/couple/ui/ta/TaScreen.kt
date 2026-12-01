@@ -55,8 +55,8 @@ import com.qimingnan.couple.ui.components.GlyphAvatar
 @Composable
 fun TaScreen(
     vm: TaViewModel,
-    cardOrder: List<String> = listOf("partner_card", "anniversary", "days"),
     modifier: Modifier = Modifier,
+    cardOrder: List<String> = listOf("partner_card", "anniversary", "days"),
 ) {
     val t = LocalCoupleTokens.current
     val state by vm.state.collectAsStateWithLifecycle()

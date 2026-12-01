@@ -149,9 +149,9 @@ fun StatusBanner(text: String, kind: BannerKind, modifier: Modifier = Modifier) 
 @Composable
 fun EmptyState(
     title: String,
+    modifier: Modifier = Modifier,
     description: String? = null,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
     val t = LocalCoupleTokens.current

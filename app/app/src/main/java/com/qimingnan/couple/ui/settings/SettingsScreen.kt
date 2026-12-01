@@ -122,10 +122,11 @@ private val HOME_TAB_LABELS = TAB_LABELS + mapOf("me_entry" to "我的")
 fun SettingsScreen(
     vm: SettingsViewModel,
     onBack: () -> Unit,
+    // modifier 必须是第一个可选参数（Compose 的 API 约定，lint 的 ModifierParameter 就在查这个）。
+    modifier: Modifier = Modifier,
     onOpenAnniversary: () -> Unit = {},
     onOpenLedger: () -> Unit = {},
     onOpenKeepAlive: () -> Unit = {},
-    modifier: Modifier = Modifier,
     exportVm: ChatExportViewModel = hiltViewModel(),
     notifyVm: NotifyViewModel = hiltViewModel(),
     updateVm: com.qimingnan.couple.ui.update.UpdateViewModel = hiltViewModel(),

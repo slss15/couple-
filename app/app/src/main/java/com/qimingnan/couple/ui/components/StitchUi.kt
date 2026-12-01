@@ -37,7 +37,7 @@ import com.qimingnan.couple.theme.LocalCoupleTokens
 
 /** 6 段胶囊进度条：已完成/当前段是砂糖橘，当段更宽，未完成是浅色轨道。 */
 @Composable
-fun StitchProgressCapsules(step: Int, total: Int = 6, modifier: Modifier = Modifier) {
+fun StitchProgressCapsules(step: Int, modifier: Modifier = Modifier, total: Int = 6) {
     val t = LocalCoupleTokens.current
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
         for (i in 0 until total) {
@@ -177,8 +177,8 @@ fun LedgerEntryRow(
     title: String,
     subtitle: String,
     amountText: String,
-    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
     note: String = "",
 ) {
     val t = LocalCoupleTokens.current

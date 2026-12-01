@@ -33,6 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -93,7 +94,7 @@ fun MainShell(
     /** 首页快捷入口可能指向默认隐藏的 Tab（TA / 纪念日 / 经期）：临时「钉住」该页，返回即回首页。 */
     var pinnedTab by rememberSaveable { mutableStateOf<MainTab?>(null) }
     var openLedgerWizard by rememberSaveable { mutableStateOf(false) }
-    var lastLedgerRecordTapAt by rememberSaveable { mutableStateOf(0L) }
+    var lastLedgerRecordTapAt by rememberSaveable { mutableLongStateOf(0L) }
     var ledgerSubTab by rememberSaveable { mutableStateOf(LedgerSubTab.Stats) }
     val haptics = LocalHapticFeedback.current
     var secondaryMenu by remember { mutableStateOf<SecondaryTabMenu?>(null) }

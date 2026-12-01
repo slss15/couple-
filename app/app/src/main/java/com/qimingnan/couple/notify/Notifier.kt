@@ -39,7 +39,7 @@ class Notifier @Inject constructor(@ApplicationContext private val context: Cont
     fun isScreenVisible(screen: String): Boolean = visible[screen] == true
 
     fun createChannels() {
-        if (Build.VERSION.SDK_INT < 26) return
+        // minSdk 26：通知渠道一定存在，不再需要 SDK<26 的分支。
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(
             NotificationChannel(CH_FEED, context.getString(R.string.notify_channel_feed), NotificationManager.IMPORTANCE_DEFAULT).apply {

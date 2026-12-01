@@ -128,11 +128,10 @@ class UpdateDownloadWorker @AssistedInject constructor(
     private fun notificationManager() = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     private fun ensureChannel() {
-        if (Build.VERSION.SDK_INT >= 26) {
-            notificationManager().createNotificationChannel(
-                NotificationChannel(CHANNEL, "应用更新", NotificationManager.IMPORTANCE_LOW).apply { description = "下载新版本的进度" },
-            )
-        }
+        // minSdk 26：直接建渠道，不需要再判版本。
+        notificationManager().createNotificationChannel(
+            NotificationChannel(CHANNEL, "应用更新", NotificationManager.IMPORTANCE_LOW).apply { description = "下载新版本的进度" },
+        )
     }
 
     private fun foregroundInfo(versionName: String, done: Long, total: Long): ForegroundInfo {

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- debug：允许明文，方便连接局域网/模拟器里的后端（10.0.2.2） -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
+<!-- debug：允许明文，方便连接局域网/模拟器里的后端（10.0.2.2）。
+     release 变体是 cleartextTrafficPermitted="false"，只走 TLS；这里的放宽不会进正式包，
+     所以对 lint 的 InsecureBaseConfiguration 显式 ignore，把「有意为之」写在代码里。 -->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
 </network-security-config>
