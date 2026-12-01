@@ -182,7 +182,7 @@ fun SettingsScreen(
                                     Modifier.size(t.spacing.minTouchTarget)
                                         .clip(CircleShape)
                                         .background(if (selected) t.colors.onSurface else Color.Transparent)
-                                        .padding(3.dp)
+                                        .padding(t.spacing.xs)
                                         .clip(CircleShape)
                                         .background(Color(if (t.isDark) seed.dark.primary else seed.light.primary))
                                         .clickable { vm.setSeed(seed.id) },

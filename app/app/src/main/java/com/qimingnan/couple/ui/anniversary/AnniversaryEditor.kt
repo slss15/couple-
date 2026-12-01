@@ -38,7 +38,7 @@ internal fun AnniversaryEditor(vm: AnniversaryViewModel, existing: AnniversaryEv
         reminderDaysAhead = existing?.reminderDaysAhead ?: 0, note = note.trim())
     val invalid = if (year.isNotBlank() && year.toIntOrNull() == null) "年份必须为数字" else AnniversaryLogic.validationError(candidate)
     AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text(if (existing == null) "新增纪念日" else "编辑纪念日") }, text = {
-        Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(t.spacing.md)) {
             OutlinedTextField(title, { title = it }, label = { Text("名称") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 AnniversaryType.entries.forEach { value -> FilterChip(type == value, { type = value }, label = { Text(anniversaryTypeLabel(value)) }) }
