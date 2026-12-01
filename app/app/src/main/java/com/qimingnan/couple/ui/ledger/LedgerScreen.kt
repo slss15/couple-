@@ -177,6 +177,7 @@ fun LedgerScreen(
     val scrollState = rememberScrollState()
     val accounts by vm.accounts.collectAsStateWithLifecycle()
     val entries by vm.entries.collectAsStateWithLifecycle()
+    val dataLoaded by vm.loaded.collectAsStateWithLifecycle()
     val totals by vm.monthTotals.collectAsStateWithLifecycle()
     val month by vm.month.collectAsStateWithLifecycle()
     val loans by vm.loans.collectAsStateWithLifecycle()
@@ -284,7 +285,7 @@ fun LedgerScreen(
                             onPrev = { vm.setMonth(month.minusMonths(1)) },
                             onNext = { vm.setMonth(month.plusMonths(1)) },
                         )
-                        BalanceHero(totals.netCents, totals.incomeCents, totals.expenseCents)
+                        BalanceHero(totals.netCents, totals.incomeCents, totals.expenseCents, loading = !dataLoaded)
                         BudgetCard(
                             spentCents = totals.expenseCents,
                             budgetCents = settings.monthlyBudgetCents,
@@ -442,7 +443,7 @@ private fun TintCard(content: @Composable ColumnScope.() -> Unit) {
 
 /** 本月结余大卡：渐变底 + 结余大字 + 收入/支出两列 + 支出占收入的比例条。 */
 @Composable
-private fun BalanceHero(netCents: Long, incomeCents: Long, expenseCents: Long) {
+private fun BalanceHero(netCents: Long, incomeCents: Long, expenseCents: Long, loading: Boolean = false) {
     val t = LocalCoupleTokens.current
     val ratio = when {
         incomeCents > 0 -> (expenseCents.toFloat() / incomeCents.toFloat()).coerceIn(0f, 1f)
@@ -479,6 +480,8 @@ private fun BalanceHero(netCents: Long, incomeCents: Long, expenseCents: Long) {
         }
         Text(
             when {
+                // 数据还没从库里出来时不能说「还没有收支」——那是把加载态当空态。
+                loading -> "正在读取本月账目…"
                 incomeCents <= 0 && expenseCents > 0 -> "这个月只有支出。"
                 incomeCents <= 0 -> "这个月还没有收支。"
                 expenseCents > incomeCents -> "支出已超过收入 ${centsText(expenseCents - incomeCents)}"

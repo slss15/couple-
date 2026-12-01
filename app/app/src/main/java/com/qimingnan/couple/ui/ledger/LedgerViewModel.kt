@@ -82,6 +82,15 @@ class LedgerViewModel @Inject constructor(
         list.filter { it.ownerId == (self ?: "local") }.map { it.toModel() }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /**
+     * 首次从数据库读到账目之前为 false。
+     * 没有它的话，进记账页的第一帧 entries 还是初始的 emptyList，
+     * 结余卡会先显示「0.00 元 / 这个月还没有收支」再跳成真实数字。
+     */
+    val loaded: StateFlow<Boolean> = dao.observeEntries()
+        .map { true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     val entries: StateFlow<List<LedgerEntry>> = combine(dao.observeEntries(), selfId) { list, self ->
         list.filter { it.ownerId == (self ?: "local") }.map { it.toModel() }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
