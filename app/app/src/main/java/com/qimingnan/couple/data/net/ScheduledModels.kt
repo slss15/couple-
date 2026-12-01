@@ -100,20 +100,31 @@ object ScheduleCalc {
 
     /** 严格晚于 [afterMs] 的下一次触发；2 月 29 日在平年落到 2 月 28 日；ONCE 已过返回 null。 */
     fun next(rule: ScheduleRule, zone: ZoneId, afterMs: Long): Long? {
+        // 规则不完整时直接返回 null：服务端可能下发缺字段的规则（或旧客户端读新规则），
+        // 之前用 !! 取 time/month/day，一个缺字段就在渲染列表时抛 NPE 崩掉整页。
+        if (problem(rule) != null) return null
         val today = Instant.ofEpochMilli(afterMs).atZone(zone).toLocalDate()
-        fun at(date: LocalDate) = ZonedDateTime.of(date, LocalTime.parse(rule.time!!), zone).toInstant().toEpochMilli()
+        // ONCE 规则本来就没有 time，所以这里必须是可空的，不能在校验前无条件 parse。
+        val time = rule.time?.let { runCatching { LocalTime.parse(it) }.getOrNull() }
+        fun at(date: LocalDate): Long? =
+            time?.let { ZonedDateTime.of(date, it, zone).toInstant().toEpochMilli() }
         return when (rule.kind) {
             ScheduleRule.ONCE -> rule.at?.takeIf { it > afterMs }
-            ScheduleRule.DAILY -> (0L..2L).map { at(today.plusDays(it)) }.first { it > afterMs }
+            ScheduleRule.DAILY -> (0L..2L).mapNotNull { at(today.plusDays(it)) }.firstOrNull { it > afterMs }
             ScheduleRule.WEEKLY -> {
-                val first = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(rule.dayOfWeek!!)))
-                (0L..2L).map { at(first.plusWeeks(it)) }.first { it > afterMs }
+                val dow = rule.dayOfWeek ?: return null
+                val first = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(dow)))
+                (0L..2L).mapNotNull { at(first.plusWeeks(it)) }.firstOrNull { it > afterMs }
             }
-            ScheduleRule.YEARLY -> (0..8).map { off ->
-                val y = today.year + off
-                val d = if (rule.month == 2 && rule.day == 29 && !Year.isLeap(y.toLong())) 28 else rule.day!!
-                at(LocalDate.of(y, rule.month!!, d))
-            }.first { it > afterMs }
+            ScheduleRule.YEARLY -> {
+                val month = rule.month ?: return null
+                val day = rule.day ?: return null
+                (0..8).mapNotNull { off ->
+                    val y = today.year + off
+                    val d = if (month == 2 && day == 29 && !Year.isLeap(y.toLong())) 28 else day
+                    at(LocalDate.of(y, month, d))
+                }.firstOrNull { it > afterMs }
+            }
             else -> null
         }
     }

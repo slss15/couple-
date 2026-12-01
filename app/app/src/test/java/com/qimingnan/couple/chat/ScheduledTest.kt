@@ -31,6 +31,17 @@ class ScheduledTest {
         DemoBackend.resetChat()
     }
 
+    @Test fun `malformed rule does not throw`() {
+        // 服务端下发缺字段的规则时，next() 之前会用 !! 取 time/month/day 直接抛 NPE，
+        // 把渲染列表的整页崩掉。现在应该安静地返回 null。
+        val noTime = ScheduleRule(ScheduleRule.DAILY)
+        assertNull(ScheduleCalc.next(noTime, zone, now))
+        assertNull(ScheduleCalc.next(ScheduleRule(ScheduleRule.WEEKLY, time = "09:00"), zone, now))
+        assertNull(ScheduleCalc.next(ScheduleRule(ScheduleRule.YEARLY, time = "09:00", month = 13, day = 40), zone, now))
+        assertNull(ScheduleCalc.next(ScheduleRule(ScheduleRule.YEARLY, time = "09:00", month = 5), zone, now))
+        assertNull(ScheduleCalc.next(ScheduleRule("BOGUS", time = "09:00"), zone, now))
+    }
+
     @Test fun `daily next is later today or tomorrow`() {
         val rule = ScheduleRule(ScheduleRule.DAILY, time = "08:00")
         assertEquals("2031-03-11 08:00", fmt(ScheduleCalc.next(rule, zone, now)))
