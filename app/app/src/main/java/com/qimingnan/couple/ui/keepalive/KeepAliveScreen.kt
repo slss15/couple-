@@ -321,7 +321,7 @@ private fun CheckRow(item: CheckItem, action: CheckAction?) {
         // 再深一档（16% 左右）浅色主题里 12sp 语义色文字的对比度就掉到 4.5 以下；
         // 直接拿 success 当填充又会在浅色下变成一块比标题还重的深色块。
         CheckStatus.NA -> t.colors.surfaceVariant
-        else -> pillContent.copy(alpha = 0.12f)
+        else -> pillContent.copy(alpha = 0.10f)
     }
     Row(
         // 统一最小行高：有按钮的行被 48dp 的 TextButton 撑住，没按钮的行也保持同一高度。

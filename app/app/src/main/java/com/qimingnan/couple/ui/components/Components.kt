@@ -123,16 +123,26 @@ fun SectionCard(title: String?, modifier: Modifier = Modifier, content: @Composa
 
 enum class BannerKind { Info, Success, Error, Warning }
 
+/**
+ * StatusBanner 淡染底的不透明度。
+ *
+ * 14% 时浅色主题的 error 文字压在自己的染色上只有 4.42:1（WCAG AA 要 4.5），10% 是 4.71:1。
+ * 抽成常量是为了让 ThemeSeedsTest 直接读它——否则测试里写死一个数，改了组件测试也不会发现。
+ */
+internal const val BANNER_TINT_ALPHA = 0.10f
+
 @Composable
 fun StatusBanner(text: String, kind: BannerKind, modifier: Modifier = Modifier) {
     val t = LocalCoupleTokens.current
     // 语义色直接铺满整条太压：warning 在浅色主题里是深芥末黄，一整块实心在奶油底上很跳，
-    // 反而比它要提醒的内容更抢眼。改成 14% 淡染底 + 语义色文字，层级更轻，对比依然够。
+    // 反而比它要提醒的内容更抢眼。改成淡染底 + 语义色文字，层级更轻。
+    // 透明度取 10%：14% 时浅色主题的 error 文字压在自己的染色上只有 4.42:1（AA 要 4.5），
+    // 10% 是 4.71:1，仍能看出「这是一条有颜色的横幅」。
     val (bg, fg) = when (kind) {
         BannerKind.Info -> t.colors.secondaryContainer to t.colors.onSecondaryContainer
-        BannerKind.Success -> t.colors.success.copy(alpha = 0.14f) to t.colors.success
-        BannerKind.Error -> t.colors.error.copy(alpha = 0.14f) to t.colors.error
-        BannerKind.Warning -> t.colors.warning.copy(alpha = 0.14f) to t.colors.warning
+        BannerKind.Success -> t.colors.success.copy(alpha = BANNER_TINT_ALPHA) to t.colors.success
+        BannerKind.Error -> t.colors.error.copy(alpha = BANNER_TINT_ALPHA) to t.colors.error
+        BannerKind.Warning -> t.colors.warning.copy(alpha = BANNER_TINT_ALPHA) to t.colors.warning
     }
     Surface(color = bg, contentColor = fg, shape = t.shapes.medium, modifier = modifier.fillMaxWidth()) {
         Text(text, style = t.typography.body, modifier = Modifier.padding(t.spacing.md))

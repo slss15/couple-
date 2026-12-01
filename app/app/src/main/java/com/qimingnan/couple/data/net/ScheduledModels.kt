@@ -132,12 +132,18 @@ object ScheduleCalc {
     private val WEEK = listOf("一", "二", "三", "四", "五", "六", "日")
 
     /** 列表里的一行规则说明，如「每周三 08:00」。 */
-    fun describe(rule: ScheduleRule, zone: ZoneId): String = when (rule.kind) {
-        ScheduleRule.ONCE -> "单次 " + (rule.at?.let { format(it, zone) } ?: "")
-        ScheduleRule.DAILY -> "每天 ${rule.time}"
-        ScheduleRule.WEEKLY -> "每周${WEEK.getOrElse((rule.dayOfWeek ?: 1) - 1) { "?" }} ${rule.time}"
-        ScheduleRule.YEARLY -> "每年 ${rule.month}月${rule.day}日 ${rule.time}"
-        else -> rule.kind
+    fun describe(rule: ScheduleRule, zone: ZoneId): String {
+        // 规则不完整时不要把 null 拼进界面：之前会显示「每年 null月null日 null」
+        // （和「分类：餐饮 · null」是同一类问题）。
+        if (problem(rule) != null) return "规则不完整"
+        return when (rule.kind) {
+            ScheduleRule.ONCE -> "单次 " + (rule.at?.let { format(it, zone) } ?: "")
+            ScheduleRule.DAILY -> "每天 ${rule.time}"
+            // problem() 已保证 dayOfWeek 在 1..7，这里索引不会越界。
+            ScheduleRule.WEEKLY -> "每周${WEEK[(rule.dayOfWeek ?: 1) - 1]} ${rule.time}"
+            ScheduleRule.YEARLY -> "每年 ${rule.month}月${rule.day}日 ${rule.time}"
+            else -> rule.kind
+        }
     }
 
     fun format(ms: Long, zone: ZoneId): String {

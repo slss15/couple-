@@ -31,6 +31,24 @@ class ScheduledTest {
         DemoBackend.resetChat()
     }
 
+    @Test fun `describe never prints null`() {
+        // 列表里直接显示 describe() 的结果：规则缺字段时不能把 null 拼进去。
+        val malformed = listOf(
+            ScheduleRule(ScheduleRule.DAILY),
+            ScheduleRule(ScheduleRule.WEEKLY, time = "09:00"),
+            ScheduleRule(ScheduleRule.YEARLY, time = "09:00", month = 5),
+            ScheduleRule("BOGUS", time = "09:00"),
+        )
+        malformed.forEach {
+            val text = ScheduleCalc.describe(it, zone)
+            assertFalse("describe 不能出现 null: $text", text.contains("null"))
+        }
+        // 正常规则照旧
+        assertEquals("每天 08:00", ScheduleCalc.describe(ScheduleRule(ScheduleRule.DAILY, time = "08:00"), zone))
+        assertEquals("每周三 09:00", ScheduleCalc.describe(ScheduleRule(ScheduleRule.WEEKLY, time = "09:00", dayOfWeek = 3), zone))
+        assertEquals("每年 2月29日 09:00", ScheduleCalc.describe(ScheduleRule(ScheduleRule.YEARLY, time = "09:00", month = 2, day = 29), zone))
+    }
+
     @Test fun `malformed rule does not throw`() {
         // 服务端下发缺字段的规则时，next() 之前会用 !! 取 time/month/day 直接抛 NPE，
         // 把渲染列表的整页崩掉。现在应该安静地返回 null。
