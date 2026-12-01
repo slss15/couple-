@@ -21,10 +21,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -134,6 +136,43 @@ fun StatusBanner(text: String, kind: BannerKind, modifier: Modifier = Modifier) 
     }
     Surface(color = bg, contentColor = fg, shape = t.shapes.medium, modifier = modifier.fillMaxWidth()) {
         Text(text, style = t.typography.body, modifier = Modifier.padding(t.spacing.md))
+    }
+}
+
+/**
+ * 空状态：图标 + 标题 + 说明（+ 可选动作）。
+ *
+ * 之前四个页面各写一套：动态有图标没对齐、聊天干脆没图标、经期用 title+caption、
+ * 定时消息用 title+body，图标尺寸 24 / 40 / 无 三种。同一件事四种长相，
+ * 收敛到这里——顺带把「空状态必须有视觉锚点」这条约束固化下来。
+ */
+@Composable
+fun EmptyState(
+    title: String,
+    description: String? = null,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+) {
+    val t = LocalCoupleTokens.current
+    Column(
+        modifier = modifier.fillMaxWidth().padding(horizontal = t.spacing.xl, vertical = t.spacing.xxl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(t.spacing.sm),
+    ) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = t.colors.onSurfaceVariant, modifier = Modifier.size(40.dp))
+        }
+        Text(title, style = t.typography.title, color = t.colors.onSurface, textAlign = TextAlign.Center)
+        if (description != null) {
+            Text(
+                description,
+                style = t.typography.body,
+                color = t.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        action?.invoke()
     }
 }
 

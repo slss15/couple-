@@ -63,7 +63,7 @@ internal fun TravelPlanCard(vm: AnniversaryViewModel, extras: AnniversaryExtras,
                     OutlinedTextField(name, { name = it }, label = { Text("目的地 / 计划名称（选填）") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     Text("旅行攒钱关联账户", style = t.typography.caption, color = t.colors.onSurfaceVariant)
                     if (cashAccounts.isEmpty()) Text("先在记账 → 账户页新增一个账户。", style = t.typography.body, color = t.colors.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
                         cashAccounts.forEach { account -> FilterChip(selected == account.id, { selected = account.id }, label = { Text(account.name) }) }
                     }
                     AmountField(target, { target = it }, "攒钱目标（元）")

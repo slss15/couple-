@@ -6,6 +6,13 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -118,7 +125,11 @@ fun FeedScreen(
     LaunchedEffect(atEnd, state.rows.size) { if (atEnd) vm.loadMore() }
 
     Box(modifier.fillMaxSize()) {
-        if (state.empty) {
+        if (state.empty && state.refreshing) {
+            // 首屏还在拉数据时不能显示「还没有动态」——那是把加载态当成空态，
+            // 用户会以为真的没有内容（92% 的 AI 生成仪表盘都缺这一格）。
+            FeedSkeleton()
+        } else if (state.empty) {
             EmptyFeed()
         } else {
             LazyColumn(
@@ -232,14 +243,43 @@ private fun AnniversaryCard(days: Long) {
 }
 
 @Composable
+private fun FeedSkeleton() {
+    val t = LocalCoupleTokens.current
+    val transition = rememberInfiniteTransition(label = "feed-skeleton")
+    val alpha by transition.animateFloat(
+        initialValue = 0.30f,
+        targetValue = 0.80f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
+        label = "feed-skeleton-alpha",
+    )
+    Column(
+        Modifier.fillMaxSize().padding(t.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(t.spacing.md),
+    ) {
+        repeat(3) {
+            Surface(color = t.colors.surfaceContainer, shape = t.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(t.spacing.md), verticalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
+                        Box(Modifier.size(28.dp).clip(CircleShape).background(t.colors.onSurfaceVariant.copy(alpha = alpha * 0.40f)))
+                        Box(Modifier.width(96.dp).height(12.dp).clip(t.shapes.small).background(t.colors.onSurfaceVariant.copy(alpha = alpha * 0.30f)))
+                    }
+                    Box(Modifier.fillMaxWidth().height(12.dp).clip(t.shapes.small).background(t.colors.onSurfaceVariant.copy(alpha = alpha * 0.24f)))
+                    Box(Modifier.fillMaxWidth(0.7f).height(12.dp).clip(t.shapes.small).background(t.colors.onSurfaceVariant.copy(alpha = alpha * 0.24f)))
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun EmptyFeed() {
     val t = LocalCoupleTokens.current
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
-            Icon(Icons.Filled.Favorite, contentDescription = null, tint = t.colors.primary)
-            Text(stringResource(R.string.feed_empty_title), style = t.typography.headline, color = t.colors.onBackground)
-            Text(stringResource(R.string.feed_empty_hint), style = t.typography.body, color = t.colors.onSurfaceVariant)
-        }
+        com.qimingnan.couple.ui.components.EmptyState(
+            title = stringResource(R.string.feed_empty_title),
+            description = stringResource(R.string.feed_empty_hint),
+            icon = Icons.Filled.Favorite,
+        )
     }
 }
 

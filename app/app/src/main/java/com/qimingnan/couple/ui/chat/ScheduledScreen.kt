@@ -122,28 +122,13 @@ fun ScheduledScreen(vm: ScheduledViewModel, onBack: () -> Unit, modifier: Modifi
             tinted = true,
         )
         if (items.isEmpty()) {
-            // 和经期页的空状态同构：图标 + 标题 + 说明，比孤零零一行灰字更像「这里还没东西」。
+            // 空状态要占满剩余高度并居中，不然会贴在页头下面。
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(t.spacing.sm),
-                    modifier = Modifier.padding(horizontal = t.spacing.xl),
-                ) {
-                    Icon(
-                        Icons.Filled.DateRange,
-                        contentDescription = null,
-                        tint = t.colors.onSurfaceVariant,
-                        modifier = Modifier.size(40.dp),
-                    )
-                    // 标题不重复页头那个「定时消息」，这里说的是「现在没有内容」。
-                    Text("还没有定时消息", style = t.typography.title, color = t.colors.onSurface)
-                    Text(
-                        stringResource(R.string.sched_empty),
-                        style = t.typography.body,
-                        color = t.colors.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                com.qimingnan.couple.ui.components.EmptyState(
+                    title = "还没有定时消息",
+                    description = stringResource(R.string.sched_empty),
+                    icon = Icons.Filled.DateRange,
+                )
             }
         } else {
             LazyColumn(

@@ -48,7 +48,7 @@ internal fun AnniversaryEditor(vm: AnniversaryViewModel, existing: AnniversaryEv
                 FilterChip(calendar == AnniversaryCalendar.LUNAR, { calendar = AnniversaryCalendar.LUNAR }, label = { Text("农历") })
             }
             Text(if (calendar == AnniversaryCalendar.LUNAR) "请填写原始农历日期（1900–2049）；不会把输入的日期偷偷改成公历。" else "请填写原始公历日期；每年重复的事件可以不填写年份。", style = t.typography.caption, color = t.colors.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
                 OutlinedTextField(year, { year = it }, label = { Text("年（可空）") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1.4f))
                 OutlinedTextField(month, { month = it }, label = { Text("月") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
                 OutlinedTextField(day, { day = it }, label = { Text("日") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))

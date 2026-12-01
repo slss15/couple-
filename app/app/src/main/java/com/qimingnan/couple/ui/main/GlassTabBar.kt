@@ -106,7 +106,7 @@ fun SecondaryTabOverlay(
         shape = RoundedCornerShape(30.dp),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = t.spacing.lg, vertical = t.spacing.md),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +129,7 @@ fun SecondaryTabOverlay(
                         border = if (selected) BorderStroke(1.dp, t.colors.primary.copy(alpha = 0.28f)) else null,
                     ) {
                         Column(
-                            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            Modifier.fillMaxWidth().padding(vertical = t.spacing.sm),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {

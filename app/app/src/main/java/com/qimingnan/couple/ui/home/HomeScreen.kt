@@ -204,9 +204,9 @@ private fun HeroCard(days: Long?, partnerName: String?, partnerOnline: Boolean) 
             modifier = Modifier.align(Alignment.TopEnd).padding(t.spacing.md),
         ) {
             Row(
-                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                Modifier.padding(horizontal = t.spacing.sm, vertical = t.spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(t.spacing.xs),
             ) {
                 Box(
                     Modifier.size(6.dp).clip(CircleShape)
@@ -245,7 +245,7 @@ private fun HeroCard(days: Long?, partnerName: String?, partnerOnline: Boolean) 
                         "天",
                         style = t.typography.body.copy(fontSize = 13.sp),
                         color = t.colors.onHero.copy(alpha = 0.85f),
-                        modifier = Modifier.padding(start = 6.dp, bottom = 8.dp),
+                        modifier = Modifier.padding(start = t.spacing.xs, bottom = t.spacing.sm),
                     )
                 }
             }

@@ -602,7 +602,7 @@ private fun CategoryBreakdownCard(
 private fun CategoryShareRow(category: String, cents: Long, fraction: Float, count: Int, index: Int) {
     val t = LocalCoupleTokens.current
     val palette = categoryPalette()
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             GlyphAvatar(category.firstOrNull()?.toString() ?: "其", modifier = Modifier.size(36.dp))
             Column(Modifier.weight(1f).padding(start = t.spacing.sm)) {

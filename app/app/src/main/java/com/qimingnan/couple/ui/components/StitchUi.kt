@@ -39,7 +39,7 @@ import com.qimingnan.couple.theme.LocalCoupleTokens
 @Composable
 fun StitchProgressCapsules(step: Int, total: Int = 6, modifier: Modifier = Modifier) {
     val t = LocalCoupleTokens.current
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
         for (i in 0 until total) {
             val done = i <= step
             Box(

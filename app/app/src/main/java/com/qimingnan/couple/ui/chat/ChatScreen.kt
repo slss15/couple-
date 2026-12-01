@@ -268,10 +268,10 @@ private fun ChatHeader(name: String, online: Boolean, typing: Boolean, onBack: (
 private fun ChatEmpty() {
     val t = LocalCoupleTokens.current
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(t.spacing.sm)) {
-            Text(stringResource(R.string.chat_empty_title), style = t.typography.headline, color = t.colors.onBackground)
-            Text(stringResource(R.string.chat_empty_hint), style = t.typography.body, color = t.colors.onSurfaceVariant)
-        }
+        com.qimingnan.couple.ui.components.EmptyState(
+            title = stringResource(R.string.chat_empty_title),
+            description = stringResource(R.string.chat_empty_hint),
+        )
     }
 }
 

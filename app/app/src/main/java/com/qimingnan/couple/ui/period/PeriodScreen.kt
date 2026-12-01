@@ -104,17 +104,10 @@ fun PeriodScreen(vm: PeriodViewModel, modifier: Modifier = Modifier) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(t.spacing.sm),
                         ) {
-                            Icon(
-                                Icons.Filled.DateRange,
-                                contentDescription = null,
-                                tint = t.colors.onSurfaceVariant,
-                                modifier = Modifier.size(40.dp),
-                            )
-                            Text(stringResource(R.string.period_state_none), style = t.typography.title, color = t.colors.onSurface)
-                            Text(
-                                stringResource(R.string.period_empty),
-                                style = t.typography.caption, color = t.colors.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
+                            com.qimingnan.couple.ui.components.EmptyState(
+                                title = stringResource(R.string.period_state_none),
+                                description = stringResource(R.string.period_empty),
+                                icon = Icons.Filled.DateRange,
                             )
                         }
                     }
