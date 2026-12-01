@@ -42,7 +42,8 @@ internal fun TravelPlanCard(vm: AnniversaryViewModel, extras: AnniversaryExtras,
                 Text("已攒 " + centsText(savings.savedCents), style = t.typography.headline, color = t.colors.primary)
                 RatioBar(savings.progress)
                 Text("目标 " + centsText(savings.targetCents) + " · 还差 " + centsText(savings.remainingCents), style = t.typography.body, color = t.colors.onSurface)
-                Text("关联 " + account!!.name + " · 实际余额 " + centsText(savings.balanceCents), style = t.typography.caption, color = t.colors.onSurfaceVariant)
+                // savings != null 已经意味着 account != null；这里用 ?. 只是不让「契约变了」直接变成 NPE。
+                Text("关联 " + (account?.name ?: "已删除账户") + " · 实际余额 " + centsText(savings.balanceCents), style = t.typography.caption, color = t.colors.onSurfaceVariant)
                 if (savings.balanceCents < 0) Text("账户余额为负，储蓄进度按 0 展示。", style = t.typography.caption, color = t.colors.onSurfaceVariant)
                 if (savings.remainingCents == 0L) Text("旅行目标已达成", style = t.typography.label, color = t.colors.secondary)
             }

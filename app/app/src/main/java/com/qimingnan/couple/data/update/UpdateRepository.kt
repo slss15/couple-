@@ -702,7 +702,8 @@ class UpdateRepository @Inject constructor(
                 val path = info.outputData.getString(UpdateDownloadWorker.KEY_FILE)
                 val vc = info.outputData.getInt(UpdateDownloadWorker.KEY_VERSION_CODE, -1)
                 val exists = path != null && withContext(Dispatchers.IO) { File(path).isFile }
-                if (exists && vc == expectedVc) UpdatePhase.Ready(path!!) else null
+                // path 非空是 exists 的一部分，这里显式再判一次，避免以后改 exists 的定义时炸。
+                if (exists && path != null && vc == expectedVc) UpdatePhase.Ready(path) else null
             }
             // Only surface failures of a download we are watching (not a stale one from a previous launch).
             WorkInfo.State.FAILED -> info.outputData.getString(UpdateDownloadWorker.KEY_ERROR)
