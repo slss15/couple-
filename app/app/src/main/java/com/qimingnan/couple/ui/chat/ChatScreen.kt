@@ -57,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -356,7 +357,9 @@ private fun MessageBubble(
                                 } ?: stringResource(R.string.chat_reply_missing),
                                 style = t.typography.caption,
                                 color = t.colors.onSurfaceVariant,
+                                // 引用预览最多两行，超出要出省略号，而不是把字硬切掉。
                                 maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(horizontal = t.spacing.sm, vertical = t.spacing.xs),
                             )
                         }
@@ -443,6 +446,7 @@ private fun ChatComposer(
                         style = t.typography.caption,
                         color = t.colors.onSurfaceVariant,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = onCancelReply) { Text(stringResource(R.string.chat_cancel_reply)) }

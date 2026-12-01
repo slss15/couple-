@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,7 +81,14 @@ fun MeScreen(
             ) {
                 GlyphAvatar(me.displayName.firstOrNull()?.toString() ?: "我", modifier = Modifier.size(64.dp))
                 Column(Modifier.weight(1f).padding(start = t.spacing.md)) {
-                    Text(me.displayName, style = t.typography.headline, color = t.colors.onSurface, maxLines = 1)
+                    Text(
+                        me.displayName,
+                        style = t.typography.headline,
+                        color = t.colors.onSurface,
+                        // 只有 maxLines 时超长会被硬裁（半个字），补省略号。
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     val partner = s.partner
                     Text(
                         if (partner != null) "和 ${partner.displayName} 在一起" else "@${me.username}",
@@ -137,10 +145,19 @@ fun MeScreen(
                                 style = t.typography.title,
                                 color = t.colors.onSurface,
                                 modifier = Modifier.weight(1f),
+                                // 伴侣昵称是用户数据：太长时单行省略，不要折成两行把行高撑开。
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text("›", style = t.typography.title, color = t.colors.onSurfaceVariant)
                         }
-                        KeyValueRow("", stringResource(R.string.me_paired_at, dateFmt.format(Date(couple.pairedAt))))
+                        // 原来是 KeyValueRow("", ...)：空 key 仍然占 35% 宽度，
+                        // 「配对于 …」被推到右侧 65% 的位置，看起来像没对齐。改成整行说明文字。
+                        Text(
+                            stringResource(R.string.me_paired_at, dateFmt.format(Date(couple.pairedAt))),
+                            style = t.typography.caption,
+                            color = t.colors.onSurfaceVariant,
+                        )
                         KeyValueRow("Couple ID", couple.id)
                         if (s.coupleFromCache) StatusBanner("离线缓存数据", BannerKind.Warning)
                     }
